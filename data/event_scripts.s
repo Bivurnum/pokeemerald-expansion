@@ -1738,3 +1738,9 @@ EventScript_PalletTown_PlayersHouse_2F_TurnOnPC::
 	.include "data/scripts/battle_frontier.inc"
 	.include "data/scripts/apricorn_tree.inc"
 	.include "data/scripts/wild_encounter.inc"
+
+	.include "data/maps/PalletTown_FarmerHouse_Frlg/scripts.inc"
+	.include "data/maps/PalletTown_FarmerHouse_Frlg/text.inc"
+
+	.include "data/maps/PalletTown_Cafe_Frlg/scripts.inc"
+	.include "data/maps/PalletTown_Cafe_Frlg/text.inc"

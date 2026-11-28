@@ -10205,6 +10205,30 @@
       "border_filepath": "data/layouts/OneIsland_KindleRoad_EmberSpa_Frlg/border.bin",
       "blockdata_filepath": "data/layouts/OneIsland_KindleRoad_EmberSpa_Frlg/map.bin",
       "layout_version": "frlg"
+    },
+    {
+      "id": "LAYOUT_PALLET_TOWN_FARMER_HOUSE_FRLG",
+      "name": "PalletTown_FarmerHouse_Frlg_Layout",
+      "width": 13,
+      "height": 10,
+      "border_width": 2,
+      "border_height": 2,
+      "primary_tileset": "gTileset_BuildingFrlg",
+      "secondary_tileset": "gTileset_PalletTown",
+      "border_filepath": "data/layouts/PalletTown_FarmerHouse_Frlg/border.bin",
+      "blockdata_filepath": "data/layouts/PalletTown_FarmerHouse_Frlg/map.bin"
+    },
+    {
+      "id": "LAYOUT_PALLET_TOWN_CAFE_FRLG",
+      "name": "PalletTown_Cafe_Frlg_Layout",
+      "width": 19,
+      "height": 17,
+      "border_width": 2,
+      "border_height": 2,
+      "primary_tileset": "gTileset_BuildingFrlg",
+      "secondary_tileset": "gTileset_RestaurantHotel",
+      "border_filepath": "data/layouts/PalletTown_Cafe_Frlg/border.bin",
+      "blockdata_filepath": "data/layouts/PalletTown_Cafe_Frlg/map.bin"
     }
   ]
 }

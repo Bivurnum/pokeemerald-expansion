@@ -93,6 +93,20 @@
       "elevation": 0,
       "dest_map": "MAP_PALLET_TOWN_PROFESSOR_OAKS_LAB",
       "dest_warp_id": "0"
+    },
+    {
+      "x": 24,
+      "y": 12,
+      "elevation": 0,
+      "dest_map": "MAP_PALLET_TOWN_CAFE_FRLG",
+      "dest_warp_id": "0"
+    },
+    {
+      "x": 24,
+      "y": 7,
+      "elevation": 0,
+      "dest_map": "MAP_PALLET_TOWN_FARMER_HOUSE_FRLG",
+      "dest_warp_id": "0"
     }
   ],
   "coord_events": [

@@ -1,0 +1,197 @@
+raw `PalletTown_Cafe_Frlg_MapScripts::
+    .byte 0
+
+PalletTown_Cafe_EventScript_Fatman::
+    lock
+    faceplayer
+    msgbox PalletTown_Cafe_Text_PancakeMemories
+    applymovement LOCALID_PALLET_CAFE_OWNER, Common_Movement_FaceOriginalDirection
+    waitmovement 0
+    release
+    end
+
+PalletTown_Cafe_EventScript_Greedent::
+    lock
+    faceplayer
+    call PalletTown_Cafe_EventScript_DoGreedentCry
+    applymovement LOCALID_PALLET_CAFE_GREEDENT, Common_Movement_FaceOriginalDirection
+    waitmovement 0
+    release
+    end
+
+PalletTown_Cafe_EventScript_DoGreedentCry::
+	textcolor NPC_TEXT_COLOR_NEUTRAL
+	waitse
+	playmoncry SPECIES_GREEDENT, CRY_MODE_NORMAL
+	msgbox PalletTown_Cafe_Text_Greedent
+	waitmoncry
+	call EventScript_RestorePrevTextColor
+	return
+    end
+
+PalletTown_Cafe_EventScript_Camper::
+    lock
+    faceplayer
+    msgbox PalletTown_Cafe_Text_Rangerintraining
+    applymovement LOCALID_PALLET_CAFE_CAMPER, Common_Movement_FaceOriginalDirection
+    waitmovement 0
+    release
+    end
+
+PalletTown_Cafe_EventScript_Lass::
+    lock
+    faceplayer
+    msgbox PalletTown_Cafe_Text_Date
+    applymovement LOCALID_PALLET_CAFE_LASS, Common_Movement_FaceOriginalDirection
+    waitmovement 0
+    release
+    end
+
+PalletTown_Cafe_EventScript_Youngster::
+    lock
+    faceplayer
+    msgbox PalletTown_Cafe_Text_Countryboring
+    applymovement LOCALID_PALLET_CAFE_YOUNGSTER, Common_Movement_FaceOriginalDirection
+    waitmovement 0
+    release
+    end
+
+PalletTown_Cafe_EventScript_Oldman::
+    lock
+    faceplayer
+    checkplayergender
+    call_if_eq VAR_RESULT, MALE, PalletTown_Cafe_EventScript_OldManMemoriesMale
+    call_if_eq VAR_RESULT, FEMALE, PalletTown_Cafe_EventScript_OldManMemoriesFemale
+    closemessage
+    applymovement LOCALID_PALLET_CAFE_OLD_MAN_1, Common_Movement_FaceOriginalDirection
+    waitmovement 0
+    release
+    end
+
+PalletTown_Cafe_EventScript_OldManMemoriesMale::
+    msgbox PalletTown_Cafe_Text_Memoriesifboy
+    return
+
+PalletTown_Cafe_EventScript_OldManMemoriesFemale::
+    msgbox PalletTown_Cafe_Text_Memoriesifgirl
+    return
+
+PalletTown_Cafe_EventScript_Stoutland::
+    lock
+    faceplayer
+    call PalletTown_Cafe_EventScript_DoStoutlandCry
+    applymovement LOCALID_PALLET_CAFE_STOUTLAND, Common_Movement_FaceOriginalDirection
+    waitmovement 0
+    release
+    end
+
+PalletTown_Cafe_EventScript_DoStoutlandCry::
+	textcolor NPC_TEXT_COLOR_NEUTRAL
+	waitse
+	playmoncry SPECIES_STOUTLAND, CRY_MODE_NORMAL
+	msgbox PalletTown_Cafe_Text_Stoutland
+	waitmoncry
+	call EventScript_RestorePrevTextColor
+	return
+    end
+
+PalletTown_Cafe_EventScript_Littlegirl::
+    lock
+    faceplayer
+    msgbox PalletTown_Cafe_Text_VisitGrandpa
+    applymovement LOCALID_PALLET_CAFE_LITTLEGIRL, Common_Movement_FaceOriginalDirection
+    waitmovement 0
+    release
+    end
+
+PalletTown_Cafe_EventScript_Waiter::
+    lock
+    faceplayer
+    msgbox PalletTown_Cafe_Text_WaiterText
+    applymovement LOCALID_PALLET_CAFE_WAITER, Common_Movement_FaceOriginalDirection
+    waitmovement 0
+    release
+    end
+
+PalletTown_Cafe_EventScript_Waitress::
+    lock
+    faceplayer
+    msgbox PalletTown_Cafe_Text_WaitressText
+    applymovement LOCALID_PALLET_CAFE_WAITRESS, Common_Movement_FaceOriginalDirection
+    waitmovement 0
+    release
+    end
+
+PalletTown_Cafe_Text_PancakeMemories::
+    .string "Why, if it isn't {PLAYER}!\p"
+    .string "All grown up, and prepping\n"
+    .string "for an adventure!\p"
+    .string "I still remember when you\n"
+    .string "would always ask for pancakes.\p"
+    .string "I swear you would beat my\n"
+    .string "Greedent's record!$"
+
+PalletTown_Cafe_Text_Rangerintraining::
+    .string "I'm resting here in town before I\n"
+    .string "continue my training.\p"
+    .string "I hope to be a ranger one day,\n"
+    .string "protecting POKéMON from thieves.\p"
+    .string "Keep a sharp eye out for any\n"
+    .string "suspicious people!$"
+
+PalletTown_Cafe_Text_Date::
+    .string "My boyfriend is visiting me!\p"
+    .string "It's a bit of a travel from\n"
+    .string "Viridian, but he's always careful!\p"
+    .string "My sweetheart gets plenty of Repels\n"
+    .string "just to visit me!$"
+
+PalletTown_Cafe_Text_Countryboring::
+    .string "My girlfriend is awesome, but...\p"
+    .string "The country is so boring!\p"
+    .string "There's nothing to do, not like\n"
+    .string "in Viridian City!\p"
+    .string "At least my angel is here...$"
+
+PalletTown_Cafe_Text_Memoriesifboy::
+    .string "Ah, it's young {PLAYER}.\p"
+    .string "On his way to becoming a\n"
+    .string "trainer and all that.\p"
+    .string "Reminds me of my years with\n"
+    .string "Stoutland, old faithful friend.\p"
+    .string "Take care of your POKéMON, and\n"
+    .string "never give up!$"
+
+PalletTown_Cafe_Text_Memoriesifgirl::
+    .string "Ah, it's young {PLAYER}.\p"
+    .string "On her way to becoming a\n"
+    .string "trainer and all that.\p"
+    .string "Reminds me of my years with\n"
+    .string "Stoutland, old faithful friend.\p"
+    .string "Take care of your POKéMON, and\n"
+    .string "never give up!$"
+
+PalletTown_Cafe_Text_VisitGrandpa::
+    .string "Grandpa always talks about\n"
+    .string "how he was a great trainer.\p"
+    .string "But I can't see it.\p"
+    .string "He's so silly, and\n"
+    .string "so is Stoudland!$"
+
+PalletTown_Cafe_Text_Greedent::
+    .string "Greedent: Chom-chomp!$"
+
+PalletTown_Cafe_Text_Stoutland::
+    .string "Stoutland: Aroo...$"
+
+PalletTown_Cafe_Text_WaiterText::
+    .string "Hey, {PLAYER}!\n"
+    .string "You'll be leaving soon!\p"
+    .string "Be sure to stop by\n"
+    .string "and visit!$"
+
+PalletTown_Cafe_Text_WaitressText::
+    .string "...Good luck.\p"
+    .string "What? I'm working.\p"
+    .string "Leave me alone.$"
+`
