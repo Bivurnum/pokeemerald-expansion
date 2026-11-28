@@ -19,6 +19,7 @@
 #define TAG_HAND_BURNED 0x2004
 #define TAG_HAND_GOOP   0x2005
 #define TAG_HAND_FROZEN 0x2006
+#define TAG_HAND_SHOCK  0x2007
 
 #define TAG_PKBL_0      0x2120
 #define TAG_PKBL_1      0x2121
@@ -85,7 +86,8 @@ enum AmiePetZoneTypes
     PET_TYPE_GOOD,
     PET_TYPE_BURN,
     PET_TYPE_GOOP,
-    PET_TYPE_FREEZE
+    PET_TYPE_FREEZE,
+    PET_TYPE_SHOCK
 };
 
 enum AmiePetZones
