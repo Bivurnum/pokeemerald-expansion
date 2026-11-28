@@ -65,6 +65,9 @@ static const u32 gHandBurned_Gfx[] = INCBIN_U32("graphics/amie_refresh/hand_burn
 static const u16 gHandGoop_Pal[] = INCBIN_U16("graphics/amie_refresh/hand_goop.gbapal");
 static const u32 gHandGoop_Gfx[] = INCBIN_U32("graphics/amie_refresh/hand_goop.4bpp");
 
+static const u16 gHandFrozen_Pal[] = INCBIN_U16("graphics/amie_refresh/hand_frozen.gbapal");
+static const u32 gHandFrozen_Gfx[] = INCBIN_U32("graphics/amie_refresh/hand_frozen.4bpp");
+
 static void CreateAmieSprites(void);
 static void Task_AmieFadeIn(u8 taskId);
 static void Task_AmieMain(u8 taskId);
@@ -89,6 +92,7 @@ static void SpriteCB_Angry(struct Sprite *sprite);
 static void SpriteCB_SpeechBubble(struct Sprite *sprite);
 static void SpriteCB_HandBurned(struct Sprite *sprite);
 static void SpriteCB_HandGoop(struct Sprite *sprite);
+static void SpriteCB_FrozenHand(struct Sprite *sprite);
 
 // Task Data
 #define tState      gTasks[taskId].data[0]
@@ -105,6 +109,7 @@ static void SpriteCB_HandGoop(struct Sprite *sprite);
 #define sLastAnim       data[3]
 #define sHeartOffset    data[2]
 #define sPkblkNum       data[2]
+#define sInterval       data[2]
 
 static const struct WindowTemplate sWindowTemplates[] =
 {
@@ -204,6 +209,11 @@ static const union AnimCmd * const sAnims_HandGoop[] =
     sAnim_HandGoop,
 };
 
+static const union AnimCmd * const sAnims_HandFrozen[] =
+{
+    sAnim_Normal,
+};
+
 static const union AnimCmd * const sAnims_SpeechBubble[] =
 {
     sAnim_Normal,
@@ -299,6 +309,11 @@ static const struct SpriteFrameImage sPicTable_HandGoop[] =
 {
     amie_frame(gHandGoop_Gfx, 0, 4, 4),
     amie_frame(gHandGoop_Gfx, 1, 4, 4),
+};
+
+static const struct SpriteFrameImage sPicTable_HandFrozen[] =
+{
+    amie_frame(gHandFrozen_Gfx, 0, 4, 4),
 };
 
 static const struct SpriteFrameImage sPicTable_SpeechBubble[] =
@@ -503,6 +518,17 @@ static const struct SpriteTemplate sSpriteTemplate_HandGoop =
     .images = sPicTable_HandGoop,
     .affineAnims = gDummySpriteAffineAnimTable,
     .callback = SpriteCB_HandGoop
+};
+
+static const struct SpriteTemplate sSpriteTemplate_HandFrozen =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_HAND_FROZEN,
+    .oam = &sOam_32x32_1,
+    .anims = sAnims_HandFrozen,
+    .images = sPicTable_HandFrozen,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCB_FrozenHand
 };
 
 static const struct SpriteTemplate sSpriteTemplate_SpeechBubble =
@@ -1136,11 +1162,22 @@ static void CreateBurnedHandSprite(void)
 
 static void TryStartGoopHand(void)
 {
-    if (gAmieData->goopHandSpriteId == 0)
+    if (gAmieData->injuredHandSpriteId == 0)
     {
         LoadSpritePaletteWithTag(gHandGoop_Pal, TAG_HAND_GOOP);
-        gAmieData->goopHandSpriteId = CreateSprite(&sSpriteTemplate_HandGoop, gSprites[gAmieData->handSpriteId].x, gSprites[gAmieData->handSpriteId].y, 0);
+        gAmieData->injuredHandSpriteId = CreateSprite(&sSpriteTemplate_HandGoop, gSprites[gAmieData->handSpriteId].x, gSprites[gAmieData->handSpriteId].y, 0);
         gSprites[gAmieData->handSpriteId].invisible = TRUE;
+    }
+}
+
+static void StartHandFrozen(void)
+{
+    if (gAmieData->injuredHandSpriteId == 0)
+    {
+        LoadSpritePaletteWithTag(gHandFrozen_Pal, TAG_HAND_FROZEN);
+        gAmieData->injuredHandSpriteId = CreateSprite(&sSpriteTemplate_HandFrozen, gSprites[gAmieData->handSpriteId].x, gSprites[gAmieData->handSpriteId].y, 0);
+        gSprites[gAmieData->handSpriteId].invisible = TRUE;
+        PlaySE(SE_ICE_STAIRS);
     }
 }
 
@@ -1179,11 +1216,11 @@ static void StartBiteAnim(void)
 
 static void TryStopGoopHand(void)
 {
-    if (gAmieData->goopHandSpriteId)
+    if (gAmieData->injuredHandSpriteId)
     {
-        DestroySpriteAndFreeResources(&gSprites[gAmieData->goopHandSpriteId]);
-        gAmieData->goopHandSpriteId = 0;
-        gSprites[gAmieData->goopHandSpriteId].invisible = FALSE;
+        DestroySpriteAndFreeResources(&gSprites[gAmieData->injuredHandSpriteId]);
+        gAmieData->injuredHandSpriteId = 0;
+        gSprites[gAmieData->injuredHandSpriteId].invisible = FALSE;
     }
 }
 
@@ -1359,6 +1396,14 @@ static void AmieHandHandleInput(u8 taskId)
                     CreateBurnedHandSprite();
                     PlaySE(SE_M_EMBER);
                     gSprites[gAmieData->handSpriteId].invisible = TRUE;
+                    tPetScore = 0;
+                    tCounter = 0;
+                    return;
+                }
+
+                if (petZone == PET_TYPE_FREEZE)
+                {
+                    StartHandFrozen();
                     tPetScore = 0;
                     tCounter = 0;
                     return;
@@ -1676,6 +1721,7 @@ static void SpriteCB_HandBurned(struct Sprite *sprite)
 
     if (sprite->sCounter > 64)
     {
+        gAmieData->injuredHandSpriteId = 0;
         DestroySpriteAndFreeResources(sprite);
         ResetAmieHand();
     }
@@ -1685,4 +1731,43 @@ static void SpriteCB_HandGoop(struct Sprite *sprite)
 {
     sprite->x = gSprites[gAmieData->handSpriteId].x;
     sprite->y = gSprites[gAmieData->handSpriteId].y;
+}
+
+static void SpriteCB_FrozenHand(struct Sprite *sprite)
+{
+    if (sprite->sCounter > 0)
+    {
+        if (sprite->sCounter == 1)
+        {
+            sprite->x += 1;
+            PlaySE(SE_ICE_CRACK);
+        }
+        else if (sprite->sCounter == 5)
+        {
+            sprite->x -= 2;
+        }
+        else if (sprite->sCounter == 9)
+        {
+            sprite->x += 1;
+        }
+        else if (sprite->sCounter >= 13)
+        {
+            sprite->sInterval++;
+            sprite->sCounter = 0;
+            if (sprite->sInterval >= 3)
+            {
+                PlaySE(SE_ICE_BREAK);
+                gSprites[gAmieData->handSpriteId].invisible = FALSE;
+                gAmieData->injuredHandSpriteId = 0;
+                DestroySpriteAndFreeResources(sprite);
+            }
+            return;
+        }
+
+        sprite->sCounter++;
+    }
+    else if (JOY_NEW(B_BUTTON | DPAD_ANY))
+    {
+        sprite->sCounter = 1;
+    }
 }
