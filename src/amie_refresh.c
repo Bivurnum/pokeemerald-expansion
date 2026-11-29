@@ -71,6 +71,9 @@ static const u32 gHandFrozen_Gfx[] = INCBIN_U32("graphics/amie_refresh/hand_froz
 static const u16 gHandShock_Pal[] = INCBIN_U16("graphics/amie_refresh/hand_shock.gbapal");
 static const u32 gHandShock_Gfx[] = INCBIN_U32("graphics/amie_refresh/hand_shock.4bpp");
 
+static const u16 gHandCut_Pal[] = INCBIN_U16("graphics/amie_refresh/hand_cut.gbapal");
+static const u32 gHandCut_Gfx[] = INCBIN_U32("graphics/amie_refresh/hand_cut.4bpp");
+
 static void CreateAmieSprites(void);
 static void Task_AmieFadeIn(u8 taskId);
 static void Task_AmieMain(u8 taskId);
@@ -97,6 +100,7 @@ static void SpriteCB_HandBurned(struct Sprite *sprite);
 static void SpriteCB_HandGoop(struct Sprite *sprite);
 static void SpriteCB_FrozenHand(struct Sprite *sprite);
 static void SpriteCB_HandShock(struct Sprite *sprite);
+static void SpriteCB_HandCut(struct Sprite *sprite);
 
 // Task Data
 #define tState      gTasks[taskId].data[0]
@@ -232,6 +236,18 @@ static const union AnimCmd * const sAnims_HandShock[] =
     sAnim_HandShock,
 };
 
+static const union AnimCmd sAnim_HandCut[] =
+{
+    ANIMCMD_FRAME(.imageValue = 0, .duration = 16),
+    ANIMCMD_FRAME(.imageValue = 1, .duration = 32),
+    ANIMCMD_END
+};
+
+static const union AnimCmd * const sAnims_HandCut[] =
+{
+    sAnim_HandCut,
+};
+
 static const union AnimCmd * const sAnims_SpeechBubble[] =
 {
     sAnim_Normal,
@@ -340,6 +356,12 @@ static const struct SpriteFrameImage sPicTable_HandShock[] =
     amie_frame(gHandShock_Gfx, 1, 8, 8),
     amie_frame(gHandShock_Gfx, 2, 8, 8),
     amie_frame(gHandShock_Gfx, 3, 8, 8),
+};
+
+static const struct SpriteFrameImage sPicTable_HandCut[] =
+{
+    amie_frame(gHandCut_Gfx, 0, 4, 4),
+    amie_frame(gHandCut_Gfx, 1, 4, 4),
 };
 
 static const struct SpriteFrameImage sPicTable_SpeechBubble[] =
@@ -566,6 +588,17 @@ static const struct SpriteTemplate sSpriteTemplate_HandShock =
     .images = sPicTable_HandShock,
     .affineAnims = gDummySpriteAffineAnimTable,
     .callback = SpriteCB_HandShock
+};
+
+static const struct SpriteTemplate sSpriteTemplate_HandCut =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_HAND_CUT,
+    .oam = &sOam_32x32_1,
+    .anims = sAnims_HandCut,
+    .images = sPicTable_HandCut,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCB_HandCut
 };
 
 static const struct SpriteTemplate sSpriteTemplate_SpeechBubble =
@@ -1097,7 +1130,7 @@ static u8 GetCurrentPettingArea(void)
 
             if (hand->x > (gSprites[gAmieData->monSpriteId].x - 32 + HAND_OFFSET + (64 - GET_MON_COORDS_WIDTH(size))) && hand->x < (gSprites[gAmieData->monSpriteId].x + 96 - (64 - GET_MON_COORDS_WIDTH(size))))
                 if (hand->y > (gSprites[gAmieData->monSpriteId].y - 32 + HAND_OFFSET + (64 - GET_MON_COORDS_HEIGHT(size))) && hand->y < (gSprites[gAmieData->monSpriteId].y + 96 - (64 - GET_MON_COORDS_HEIGHT(size))))
-                    return PET_TYPE_SHOCK;
+                    return PET_TYPE_GOOD;
         }
         else if (hand->x > AmieRefreshPetZones[gSpeciesInfo[species].AmieZone][i].leftX && hand->x < AmieRefreshPetZones[gSpeciesInfo[species].AmieZone][i].rightX)
         {
@@ -1226,6 +1259,17 @@ static void TryStartHandShock(void)
         gAmieData->injuredHandSpriteId = CreateSprite(&sSpriteTemplate_HandShock, gSprites[gAmieData->handSpriteId].x - 8, gSprites[gAmieData->handSpriteId].y - 8, 0);
         gSprites[gAmieData->handSpriteId].invisible = TRUE;
         PlaySE(SE_M_THUNDER_WAVE);
+    }
+}
+
+static void TryStartHandCut(void)
+{
+    if (gAmieData->injuredHandSpriteId == 0)
+    {
+        LoadSpritePaletteWithTag(gHandCut_Pal, TAG_HAND_CUT);
+        gAmieData->injuredHandSpriteId = CreateSprite(&sSpriteTemplate_HandCut, gSprites[gAmieData->handSpriteId].x, gSprites[gAmieData->handSpriteId].y, 0);
+        gSprites[gAmieData->handSpriteId].invisible = TRUE;
+        PlaySE(SE_M_SCRATCH);
     }
 }
 
@@ -1455,6 +1499,11 @@ static void AmieHandHandleInput(u8 taskId)
                     return;
                 case PET_TYPE_SHOCK:
                     TryStartHandShock();
+                    tPetScore = 0;
+                    tCounter = 0;
+                    return;
+                case PET_TYPE_CUT:
+                    TryStartHandCut();
                     tPetScore = 0;
                     tCounter = 0;
                     return;
@@ -1830,5 +1879,23 @@ static void SpriteCB_HandShock(struct Sprite *sprite)
         ResetAmieHand();
         gAmieData->injuredHandSpriteId = 0;
         DestroySpriteAndFreeResources(sprite);
+    }
+}
+
+static void SpriteCB_HandCut(struct Sprite *sprite)
+{
+    sprite->sCounter++;
+
+    if (sprite->sCounter % 16 == 0 || sprite->sCounter % 16 == 8)
+        sprite->x++;
+
+    if (sprite->sCounter % 16 == 4 || sprite->sCounter % 16 == 12)
+        sprite->x--;
+
+    if (sprite->animEnded)
+    {
+        gAmieData->injuredHandSpriteId = 0;
+        DestroySpriteAndFreeResources(sprite);
+        ResetAmieHand();
     }
 }
