@@ -800,6 +800,7 @@ void CB2_InitAmie(void)
         ResetTasks();
         ResetSpriteData();
         FreeAllSpritePalettes();
+        ResetAllPicSprites();
         gMain.state++;
         break;
     case 3:
@@ -854,7 +855,7 @@ void CB2_InitAmie(void)
         if (Random() % 100 < AR_FACE_AWAY_CHANCE)
         {
             gSprites[gAmieData->monSpriteId].invisible = TRUE;
-            gAmieData->monBackSpriteId = CreateMonPicSprite_Affine(species, isShiny, personality, MON_PIC_AFFINE_BACK, 90, 85, 0, TAG_MON);
+            gAmieData->monBackSpriteId = CreateMonPicSprite_Affine(species, isShiny, personality, MON_PIC_AFFINE_BACK, 90, 92, 0, TAG_MON);
             gSprites[gAmieData->monBackSpriteId].affineAnims = sAffineAnims_Mon;
             gSprites[gAmieData->monBackSpriteId].anims = sAnims_Mon;
             gSprites[gAmieData->monBackSpriteId].oam.affineMode = ST_OAM_AFFINE_DOUBLE;
@@ -1020,7 +1021,7 @@ static void Task_TurnMonAroundWaitFadeOut(u8 taskId)
     if (!gPaletteFade.active)
     {
         gSprites[gAmieData->monSpriteId].invisible = FALSE;
-        DestroySprite(&gSprites[gAmieData->monBackSpriteId]);
+        FreeAndDestroyMonPicSprite(gAmieData->monBackSpriteId);
         gAmieData->monBackSpriteId = 0;
         DestroySprite(&gSprites[gAmieData->emoteBubbleSpriteId]);
         gAmieData->emoteBubbleSpriteId = 0;
@@ -1052,7 +1053,10 @@ static void Task_AmieEndFade(u8 taskId)
             gAmieData->monBackSpriteId = 0;
         }
         FreeAndDestroyMonPicSprite(gAmieData->monSpriteId);
+        DestroySpriteAndFreeResources(&gSprites[gAmieData->handSpriteId]);
+        DestroySpriteAndFreeResources(&gSprites[gAmieData->pokeblockIconSpriteId]);
         Free(gAmieData);
+        gAmieData = NULL;
         SetMainCallback2(CB2_PartyMenuFromStartMenu);
         DestroyTask(taskId);
     }
@@ -1117,7 +1121,7 @@ static u8 GetCurrentPettingArea(void)
 
     for (i = 0; i < NUM_AMIE_PET_AREAS; i++)
     {
-        if (i == 0 && AmieRefreshPetZones[gSpeciesInfo[species].AmieZone][i].type == PET_TYPE_NONE)
+        if (i == 0 && AmieRefreshPetZones[gSpeciesInfo[species].amiePetZone][i].type == PET_TYPE_NONE)
         {
             u32 size;
 
@@ -1132,14 +1136,43 @@ static u8 GetCurrentPettingArea(void)
                 if (hand->y > (gSprites[gAmieData->monSpriteId].y - 32 + HAND_OFFSET + (64 - GET_MON_COORDS_HEIGHT(size))) && hand->y < (gSprites[gAmieData->monSpriteId].y + 96 - (64 - GET_MON_COORDS_HEIGHT(size))))
                     return PET_TYPE_GOOD;
         }
-        else if (hand->x > AmieRefreshPetZones[gSpeciesInfo[species].AmieZone][i].leftX && hand->x < AmieRefreshPetZones[gSpeciesInfo[species].AmieZone][i].rightX)
+        else if (hand->x > AmieRefreshPetZones[gSpeciesInfo[species].amiePetZone][i].leftX && hand->x < AmieRefreshPetZones[gSpeciesInfo[species].amiePetZone][i].rightX)
         {
-            if (hand->y > AmieRefreshPetZones[gSpeciesInfo[species].AmieZone][i].topY && hand->y < AmieRefreshPetZones[gSpeciesInfo[species].AmieZone][i].bottomY)
-                return AmieRefreshPetZones[gSpeciesInfo[species].AmieZone][i].type;
+            if (hand->y > AmieRefreshPetZones[gSpeciesInfo[species].amiePetZone][i].topY && hand->y < AmieRefreshPetZones[gSpeciesInfo[species].amiePetZone][i].bottomY)
+                return AmieRefreshPetZones[gSpeciesInfo[species].amiePetZone][i].type;
         }
     }
 
     return PET_TYPE_NONE;
+}
+
+static bool32 IsPokeblockinFeedingZone(void)
+{
+    u32 species = GetMonData(&gPlayerParty[gAmieData->partySlot], MON_DATA_SPECIES);
+    struct Sprite *pokeblock = &gSprites[gAmieData->pokeblockSpriteIds[gAmieData->selectorPos]];
+
+    if (AmieRefreshFeedZones[gSpeciesInfo[species].amieFeedZone].leftX == 0)
+    {
+        u32 size;
+
+        #if P_GENDER_DIFFERENCES
+        if (gSpeciesInfo[species].frontPicFemale != NULL && GetGenderFromSpeciesAndPersonality(species, GetMonData(&gPlayerParty[gAmieData->partySlot], MON_DATA_PERSONALITY)) == MON_FEMALE)
+            size = gSpeciesInfo[species].frontPicSizeFemale;
+        else
+        #endif
+        size = gSpeciesInfo[species].frontPicSize;
+
+        if (pokeblock->x > (gSprites[gAmieData->monSpriteId].x - 64 + HAND_OFFSET + (64 - GET_MON_COORDS_WIDTH(size))) && pokeblock->x < (gSprites[gAmieData->monSpriteId].x + 96 - 48 - (64 - GET_MON_COORDS_WIDTH(size))))
+            if (pokeblock->y > (gSprites[gAmieData->monSpriteId].y + HAND_OFFSET + (64 - GET_MON_COORDS_HEIGHT(size))) && pokeblock->y < (gSprites[gAmieData->monSpriteId].y + 96 - (64 - GET_MON_COORDS_HEIGHT(size))))
+                return TRUE;
+    }
+    else if (pokeblock->x > AmieRefreshFeedZones[gSpeciesInfo[species].amieFeedZone].leftX && pokeblock->x < AmieRefreshFeedZones[gSpeciesInfo[species].amieFeedZone].rightX)
+    {
+        if (pokeblock->y > AmieRefreshFeedZones[gSpeciesInfo[species].amieFeedZone].topY && pokeblock->y < AmieRefreshFeedZones[gSpeciesInfo[species].amieFeedZone].bottomY)
+            return TRUE;
+    }
+    
+    return FALSE;
 }
 
 static const s16 HeartPos[5][2] =
@@ -1539,7 +1572,10 @@ static void AmieHandHandleInput(u8 taskId)
                         {
                             if (tSECounter == 0)
                             {
-                                PlaySE(SE_CONTEST_CURTAIN_RISE);
+                                if (tPetZone == PET_TYPE_GOOP)
+                                    PlaySE(SE_M_TOXIC);
+                                else
+                                    PlaySE(SE_CONTEST_CURTAIN_RISE);
                                 tSECounter = PET_SE_DELAY;
                             }
                             tPetScore += 4;
@@ -1699,27 +1735,6 @@ static void AmieFeedHandleInput(u8 taskId)
     }
 
     MoveSpriteFromInput(&gSprites[gAmieData->pokeblockSpriteIds[gAmieData->selectorPos]], taskId);
-}
-
-static bool32 IsPokeblockinFeedingZone(void)
-{
-    u32 species = GetMonData(&gPlayerParty[gAmieData->partySlot], MON_DATA_SPECIES);
-    struct Sprite *pokeblock = &gSprites[gAmieData->pokeblockSpriteIds[gAmieData->selectorPos]];
-
-    u32 size;
-
-    #if P_GENDER_DIFFERENCES
-    if (gSpeciesInfo[species].frontPicFemale != NULL && GetGenderFromSpeciesAndPersonality(species, GetMonData(&gPlayerParty[gAmieData->partySlot], MON_DATA_PERSONALITY)) == MON_FEMALE)
-        size = gSpeciesInfo[species].frontPicSizeFemale;
-    else
-    #endif
-    size = gSpeciesInfo[species].frontPicSize;
-
-    if (pokeblock->x > (gSprites[gAmieData->monSpriteId].x - 64 + HAND_OFFSET + (64 - GET_MON_COORDS_WIDTH(size))) && pokeblock->x < (gSprites[gAmieData->monSpriteId].x + 96 - 48 - (64 - GET_MON_COORDS_WIDTH(size))))
-        if (pokeblock->y > (gSprites[gAmieData->monSpriteId].y + HAND_OFFSET + (64 - GET_MON_COORDS_HEIGHT(size))) && pokeblock->y < (gSprites[gAmieData->monSpriteId].y + 96 - (64 - GET_MON_COORDS_HEIGHT(size))))
-            return TRUE;
-    
-    return FALSE;
 }
 
 static void SpriteCB_Mon(struct Sprite *sprite)

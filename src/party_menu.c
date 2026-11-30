@@ -1588,22 +1588,6 @@ static void HandleChooseMonSelection(u8 taskId, s8 *slotPtr)
             }
             break;
         }
-        case PARTY_ACTION_CHOOSE_AMIE:
-        {
-            if (IsSelectedMonNotEgg((u8 *)slotPtr) && GetMonData(&gPlayerParty[*slotPtr], MON_DATA_HP) > 0)
-            {
-                PlaySE(SE_SELECT);
-                gAmieData->isSwitching = TRUE;
-                gSpecialVar_0x8004 = *slotPtr;
-                sPartyMenuInternal->exitCallback = CB2_InitAmie;
-                ExitPartyMenu();
-            }
-            else
-            {
-                PlaySE(SE_FAILURE);
-            }
-            break;
-        }
         default:
         case PARTY_ACTION_ABILITY_PREVENTS:
         case PARTY_ACTION_SWITCHING:
@@ -1657,13 +1641,6 @@ static void HandleChooseMonCancel(u8 taskId, s8 *slotPtr)
     case PARTY_ACTION_SEND_MON_TO_BOX:
         PlaySE(SE_SELECT);
         gSelectedMonPartyId = PARTY_SIZE + 1;
-        Task_ClosePartyMenu(taskId);
-        break;
-    case PARTY_ACTION_CHOOSE_AMIE:
-        PlaySE(SE_SELECT);
-        gAmieData->isSwitching = TRUE;
-        gSpecialVar_0x8004 = gAmieData->partySlot;
-        sPartyMenuInternal->exitCallback = CB2_InitAmie;
         Task_ClosePartyMenu(taskId);
         break;
     default:

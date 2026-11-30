@@ -54,8 +54,8 @@ struct AmieData
     u8 pokeblockListStart;
     u8 partySlot:3;
     u8 controlsPaused:1;
-    u8 isSwitching:1;
     u8 selectorPos:3;
+    u8 padding1:1;
     u8 taskId;
     u8 monSpriteId;
     u8 monBackSpriteId;
@@ -69,7 +69,7 @@ struct AmieData
     u8 injuredHandSpriteId;
     u8 isBiting:1;
     u8 isBiteFinished:1;
-    u8 padding1:6;
+    u8 padding2:6;
 };
 
 enum AmieTaskStates
@@ -94,8 +94,16 @@ enum AmiePetZoneTypes
 
 enum AmiePetZones
 {
-    PET_ZONE_BASIC,
-    PET_ZONE_COUNT
+    PET_ZONES_BASIC,
+    PET_ZONES_CHARMELEON,
+    PET_ZONES_COUNT
+};
+
+enum AmieFeedZones
+{
+    FEED_ZONE_BASIC,
+    FEED_ZONE_CHARMELEON,
+    FEED_ZONES_COUNT
 };
 
 enum AmieMonAnimStates
@@ -117,7 +125,8 @@ struct AmieZone
 
 extern EWRAM_DATA struct AmieData *gAmieData;
 
-extern const struct AmieZone AmieRefreshPetZones[][5];
+extern const struct AmieZone AmieRefreshPetZones[][NUM_AMIE_PET_AREAS];
+extern const struct AmieZone AmieRefreshFeedZones[FEED_ZONES_COUNT];
 
 void LoadAmiePartyMenuSprite(void);
 void CB2_InitAmie(void);
