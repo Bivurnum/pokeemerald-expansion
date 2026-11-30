@@ -6,7 +6,7 @@
 
 #define INTERACT_BUTTON A_BUTTON
 #define EXIT_BUTTON     B_BUTTON
-#define PKBLK_BUTTON     L_BUTTON
+#define PKBLK_BUTTON    L_BUTTON
 
 #define AMIE_MOVE_SPEED 1
 
@@ -38,8 +38,8 @@
 #define TAG_SELECTOR        0x2036
 #define TAG_ARROW           0x2037
 
-#define HAND_START_X    28
-#define HAND_START_Y    45
+#define HAND_START_X    35
+#define HAND_START_Y    55
 #define HAND_OFFSET     16
 
 #define PET_SE_DELAY    30
