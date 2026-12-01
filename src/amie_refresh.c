@@ -645,17 +645,6 @@ static const struct SpriteTemplate sSpriteTemplate_Exit_Icon =
     .callback = SpriteCallbackDummy
 };
 
-static const struct SpriteTemplate sSpriteTemplate_Switch_Icon =
-{
-    .tileTag = TAG_NONE,
-    .paletteTag = TAG_SWITCH_ICON,
-    .oam = &sOam_32x32_2,
-    .anims = sAnims_Switch_Icon,
-    .images = sPicTable_Switch_Icon,
-    .affineAnims = gDummySpriteAffineAnimTable,
-    .callback = SpriteCallbackDummy
-};
-
 static const struct SpriteTemplate sSpriteTemplate_Heart =
 {
     .tileTag = TAG_NONE,
@@ -746,10 +735,6 @@ static const struct SpritePalette sSpritePalettes_Amie[] =
     {
         .data = gExit_Icon_Pal,
         .tag = TAG_EXIT_ICON
-    },
-    {
-        .data = gSwitch_Icon_Pal,
-        .tag = TAG_SWITCH_ICON
     },
     {
         .data = gEmotes_Pal,

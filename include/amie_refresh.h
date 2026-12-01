@@ -16,14 +16,13 @@
 
 #define TAG_HAND        0x2000
 #define TAG_PKBL_ICON   0x2001
-#define TAG_SWITCH_ICON 0x2002
+#define TAG_EXIT_ICON   0x2002
 #define TAG_EMOTE       0x2003
 #define TAG_HAND_BURNED 0x2004
 #define TAG_HAND_GOOP   0x2005
 #define TAG_HAND_FROZEN 0x2006
 #define TAG_HAND_SHOCK  0x2007
 #define TAG_HAND_CUT    0x2008
-#define TAG_EXIT_ICON   0x2009
 
 #define TAG_PKBL_0      0x2120
 #define TAG_PKBL_1      0x2121
