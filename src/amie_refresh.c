@@ -94,8 +94,6 @@ static void ReloadPokeblockSprites(u8 taskId);
 static void SpriteCB_Mon(struct Sprite *sprite);
 static void SpriteCB_Hand(struct Sprite *sprite);
 static void SpriteCB_Heart(struct Sprite *sprite);
-static void SpriteCB_Angry(struct Sprite *sprite);
-static void SpriteCB_SpeechBubble(struct Sprite *sprite);
 static void SpriteCB_HandBurned(struct Sprite *sprite);
 static void SpriteCB_HandGoop(struct Sprite *sprite);
 static void SpriteCB_FrozenHand(struct Sprite *sprite);
@@ -609,7 +607,7 @@ static const struct SpriteTemplate sSpriteTemplate_SpeechBubble =
     .anims = sAnims_SpeechBubble,
     .images = sPicTable_SpeechBubble,
     .affineAnims = gDummySpriteAffineAnimTable,
-    .callback = SpriteCB_SpeechBubble
+    .callback = SpriteCallbackDummy
 };
 
 static const struct SpriteTemplate sSpriteTemplate_Pokeblock_Icon =
@@ -653,7 +651,7 @@ static const struct SpriteTemplate sSpriteTemplate_Angry =
     .anims = sAnims_Angry,
     .images = sPicTable_Angry,
     .affineAnims = sAffineAnims_Angry,
-    .callback = SpriteCB_Angry
+    .callback = SpriteCallbackDummy
 };
 
 static const struct SpriteTemplate sSpriteTemplate_Surprised =
@@ -852,6 +850,7 @@ void CB2_InitAmie(void)
         gSprites[gAmieData->monSpriteId].callback = SpriteCB_Mon;
         StartSpriteAffineAnim(&gSprites[gAmieData->monSpriteId], 0);
 
+        // Create Pokemon back sprite
         if (Random() % 100 < AR_FACE_AWAY_CHANCE)
         {
             gSprites[gAmieData->monSpriteId].invisible = TRUE;
@@ -906,6 +905,7 @@ static void Task_AmieMain(u8 taskId)
     switch (tState)
     {
     case AMIE_TASK_NORMAL:
+        // If the controls are paused, wait until mon sprite anim has ended before resetting hand
         if (gAmieData->controlsPaused)
         {
             if (gSprites[gAmieData->monSpriteId].animEnded)
@@ -938,6 +938,7 @@ static void Task_AmieMain(u8 taskId)
         AmieHandHandleInput(taskId);
         break;
     case AMIE_TASK_POKEBLOCK:
+        //Close the Pokeblock case
         if (JOY_NEW(B_BUTTON | L_BUTTON))
         {
             PlaySE(SE_WIN_OPEN);
@@ -950,6 +951,7 @@ static void Task_AmieMain(u8 taskId)
             return;
         }
 
+        // Select an existing Pokeblock
         if (JOY_NEW(A_BUTTON) && gSaveBlock1Ptr->pokeblocks[0].color)
         {
             tState = AMIE_TASK_FEED;
@@ -1064,7 +1066,7 @@ static void Task_AmieEndFade(u8 taskId)
 
 static bool32 IsHandOnPokeblockIcon(void)
 {
-    if (gSprites[gAmieData->handSpriteId].x < 45 && gSprites[gAmieData->handSpriteId].y < 38)
+    if (gSprites[gAmieData->handSpriteId].x < 60 && gSprites[gAmieData->handSpriteId].y < 38)
         return TRUE;
 
     return FALSE;
@@ -1077,7 +1079,7 @@ static void MoveSpriteFromInput(struct Sprite *sprite, u8 taskId)
 
     if (JOY_HELD(DPAD_DOWN))
     {
-        if (sprite == &gSprites[gAmieData->handSpriteId] && sprite->animNum != 1)
+        if (sprite == &gSprites[gAmieData->handSpriteId] && sprite->animNum != HAND_ANIM_PETTING)
             sprite->y++;
 
         sprite->y += AMIE_MOVE_SPEED;
@@ -1086,7 +1088,7 @@ static void MoveSpriteFromInput(struct Sprite *sprite, u8 taskId)
     }
     if (JOY_HELD(DPAD_UP))
     {
-        if (sprite == &gSprites[gAmieData->handSpriteId] && sprite->animNum != 1)
+        if (sprite == &gSprites[gAmieData->handSpriteId] && sprite->animNum != HAND_ANIM_PETTING)
             sprite->y--;
 
         sprite->y -= AMIE_MOVE_SPEED;
@@ -1095,7 +1097,7 @@ static void MoveSpriteFromInput(struct Sprite *sprite, u8 taskId)
     }
     if (JOY_HELD(DPAD_RIGHT))
     {
-        if (sprite == &gSprites[gAmieData->handSpriteId] && sprite->animNum != 1)
+        if (sprite == &gSprites[gAmieData->handSpriteId] && sprite->animNum != HAND_ANIM_PETTING)
             sprite->x++;
 
         sprite->x += AMIE_MOVE_SPEED;
@@ -1104,7 +1106,7 @@ static void MoveSpriteFromInput(struct Sprite *sprite, u8 taskId)
     }
     if (JOY_HELD(DPAD_LEFT))
     {
-        if (sprite == &gSprites[gAmieData->handSpriteId] && sprite->animNum != 1)
+        if (sprite == &gSprites[gAmieData->handSpriteId] && sprite->animNum != HAND_ANIM_PETTING)
             sprite->x--;
 
         sprite->x -= AMIE_MOVE_SPEED;
@@ -1657,7 +1659,7 @@ static void AmieHandHandleInput(u8 taskId)
         if (tCounter > 0 && gSprites[gAmieData->handSpriteId].animEnded)
         {
             tCounter++;
-            if (tCounter > 32)
+            if (tCounter > BACK_TAP_COUNTER_RESET_FRAMES)
             {
                 tTapCounter = 0;
                 tCounter = 0;
@@ -1815,14 +1817,6 @@ static void SpriteCB_Heart(struct Sprite *sprite)
 
     if (sprite->y < -16)
         DestroySprite(sprite);
-}
-
-static void SpriteCB_Angry(struct Sprite *sprite)
-{
-}
-
-static void SpriteCB_SpeechBubble(struct Sprite *sprite)
-{
 }
 
 static void SpriteCB_HandBurned(struct Sprite *sprite)

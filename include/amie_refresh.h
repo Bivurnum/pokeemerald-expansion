@@ -10,6 +10,8 @@
 
 #define AMIE_MOVE_SPEED 1
 
+#define BACK_TAP_COUNTER_RESET_FRAMES   32
+
 #define TAG_MON         0x3000
 
 #define TAG_HAND        0x2000
@@ -28,6 +30,8 @@
 #define TAG_PKBL_3      0x2123
 #define TAG_PKBL_4      0x2124
 #define TAG_PKBL_5      0x2125
+
+#define HAND_ANIM_PETTING   1
 
 #define NUM_DISPLAYED_PKBL  6
 
