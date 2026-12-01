@@ -43,6 +43,9 @@ static const u32 sSpriteTiles_Selector[] = INCBIN_U32("graphics/amie_refresh/sel
 static const u16 gPokeblock_Icon_Pal[] = INCBIN_U16("graphics/amie_refresh/amie/pokeblock_icon.gbapal");
 static const u32 gPokeblock_Icon_Gfx[] = INCBIN_U32("graphics/amie_refresh/amie/pokeblock_icon.4bpp");
 
+static const u16 gExit_Icon_Pal[] = INCBIN_U16("graphics/amie_refresh/exit_icon.gbapal");
+static const u32 gExit_Icon_Gfx[] = INCBIN_U32("graphics/amie_refresh/exit_icon.4bpp");
+
 static const u16 gSwitch_Icon_Pal[] = INCBIN_U16("graphics/amie_refresh/amie/switch.gbapal");
 static const u32 gSwitch_Icon_Gfx[] = INCBIN_U32("graphics/amie_refresh/amie/switch.4bpp");
 
@@ -256,6 +259,11 @@ static const union AnimCmd * const sAnims_Pokeblock_Icon[] =
     sAnim_Normal,
 };
 
+static const union AnimCmd * const sAnims_Exit_Icon[] =
+{
+    sAnim_Normal,
+};
+
 static const union AnimCmd * const sAnims_Switch_Icon[] =
 {
     sAnim_Normal,
@@ -437,6 +445,11 @@ static const union AffineAnimCmd *const sAffineAnims_Pokeblock[] =
 static const struct SpriteFrameImage sPicTable_Pokeblock_Icon[] =
 {
     amie_frame(gPokeblock_Icon_Gfx, 0, 8, 4),
+};
+
+static const struct SpriteFrameImage sPicTable_Exit_Icon[] =
+{
+    amie_frame(gExit_Icon_Gfx, 0, 4, 4),
 };
 
 static const struct SpriteFrameImage sPicTable_Switch_Icon[] =
@@ -621,6 +634,17 @@ static const struct SpriteTemplate sSpriteTemplate_Pokeblock_Icon =
     .callback = SpriteCallbackDummy
 };
 
+static const struct SpriteTemplate sSpriteTemplate_Exit_Icon =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_EXIT_ICON,
+    .oam = &sOam_32x32_1,
+    .anims = sAnims_Exit_Icon,
+    .images = sPicTable_Exit_Icon,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCallbackDummy
+};
+
 static const struct SpriteTemplate sSpriteTemplate_Switch_Icon =
 {
     .tileTag = TAG_NONE,
@@ -718,6 +742,10 @@ static const struct SpritePalette sSpritePalettes_Amie[] =
     {
         .data = gPokeblock_Icon_Pal,
         .tag = TAG_PKBL_ICON
+    },
+    {
+        .data = gExit_Icon_Pal,
+        .tag = TAG_EXIT_ICON
     },
     {
         .data = gSwitch_Icon_Pal,
@@ -884,12 +912,8 @@ static void CreateAmieSprites(void)
 {
     gAmieData->handSpriteId = CreateSprite(&sSpriteTemplate_Hand, HAND_START_X, HAND_START_Y, 1);
     gAmieData->pokeblockIconSpriteId = CreateSprite(&sSpriteTemplate_Pokeblock_Icon, 31, 16, 2);
+    gAmieData->exitIconSpriteId = CreateSprite(&sSpriteTemplate_Exit_Icon, 16, 144, 2);
 }
-
-static const s16 sPokeblockPositionsX[NUM_DISPLAYED_PKBL] =
-{
-    50, 82, 114, 146, 178, 210
-};
 
 static void Task_AmieFadeIn(u8 taskId)
 {
@@ -897,6 +921,11 @@ static void Task_AmieFadeIn(u8 taskId)
     if (!gPaletteFade.active)
         gTasks[taskId].func = Task_AmieMain;
 }
+
+static const s16 sPokeblockPositionsX[NUM_DISPLAYED_PKBL] =
+{
+    53, 84, 115, 146, 177, 208
+};
 
 #define CURRENT_PKBLK   (gAmieData->pokeblockListStart + gAmieData->selectorPos + 1)
 
@@ -1057,6 +1086,7 @@ static void Task_AmieEndFade(u8 taskId)
         FreeAndDestroyMonPicSprite(gAmieData->monSpriteId);
         DestroySpriteAndFreeResources(&gSprites[gAmieData->handSpriteId]);
         DestroySpriteAndFreeResources(&gSprites[gAmieData->pokeblockIconSpriteId]);
+        DestroySpriteAndFreeResources(&gSprites[gAmieData->exitIconSpriteId]);
         Free(gAmieData);
         gAmieData = NULL;
         SetMainCallback2(CB2_PartyMenuFromStartMenu);
@@ -1067,6 +1097,14 @@ static void Task_AmieEndFade(u8 taskId)
 static bool32 IsHandOnPokeblockIcon(void)
 {
     if (gSprites[gAmieData->handSpriteId].x < 60 && gSprites[gAmieData->handSpriteId].y < 38)
+        return TRUE;
+
+    return FALSE;
+}
+
+static bool32 IsHandOnExitIcon(void)
+{
+    if (gSprites[gAmieData->handSpriteId].x < 45 && gSprites[gAmieData->handSpriteId].y > 144)
         return TRUE;
 
     return FALSE;
@@ -1405,7 +1443,7 @@ static void CreatePokeblockSprites(void)
 
     if (gAmieData->pokeblockListStart != 0)
     {
-        gAmieData->arrowLeftSpriteId = CreateSprite(&sSpriteTemplate_Arrow, 39, 17, 2);
+        gAmieData->arrowLeftSpriteId = CreateSprite(&sSpriteTemplate_Arrow, 40, 17, 2);
         StartSpriteAnim(&gSprites[gAmieData->arrowLeftSpriteId], 1);
     }
 
@@ -1459,7 +1497,7 @@ static void DestroyPokeblockSprites(u8 taskId)
 
 static void Task_WaitReloadPokeblockSprites(u8 taskId)
 {
-    // Wait 3 frames so the sprites don't glitch out.
+    // Wait 1 frame so the sprites don't glitch out.
     if (tCounter == 1)
     {
         CreatePokeblockSprites();
@@ -1485,7 +1523,7 @@ static void CreateAmiePokeblocks(void)
 
 static void AmieHandHandleInput(u8 taskId)
 {
-    if (JOY_NEW(EXIT_BUTTON)/* || (JOY_NEW(INTERACT_BUTTON) && IsHandOnExitIcon())*/)
+    if (JOY_NEW(EXIT_BUTTON) || (JOY_NEW(INTERACT_BUTTON) && IsHandOnExitIcon()))
     {
         gSprites[gAmieData->handSpriteId].invisible = TRUE;
         BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK); // Fade the screen to black.

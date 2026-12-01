@@ -23,6 +23,7 @@
 #define TAG_HAND_FROZEN 0x2006
 #define TAG_HAND_SHOCK  0x2007
 #define TAG_HAND_CUT    0x2008
+#define TAG_EXIT_ICON   0x2009
 
 #define TAG_PKBL_0      0x2120
 #define TAG_PKBL_1      0x2121
@@ -65,6 +66,7 @@ struct AmieData
     u8 monBackSpriteId;
     u8 handSpriteId;
     u8 pokeblockIconSpriteId;
+    u8 exitIconSpriteId;
     u8 emoteBubbleSpriteId;
     u8 emoteSpriteId;
     u8 selectorSpriteId;
