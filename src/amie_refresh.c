@@ -1052,7 +1052,7 @@ static void Task_TurnMonAroundWaitFadeOut(u8 taskId)
     if (!gPaletteFade.active)
     {
         gSprites[gAmieData->monSpriteId].invisible = FALSE;
-        FreeAndDestroyMonPicSprite(gAmieData->monBackSpriteId);
+        FreeAndDestroyMonPicSpriteNoPalette(gAmieData->monBackSpriteId); 
         gAmieData->monBackSpriteId = 0;
         DestroySprite(&gSprites[gAmieData->emoteBubbleSpriteId]);
         gAmieData->emoteBubbleSpriteId = 0;
