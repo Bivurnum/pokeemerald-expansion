@@ -1497,14 +1497,8 @@ static void DestroyPokeblockSprites(u8 taskId)
 
 static void Task_WaitReloadPokeblockSprites(u8 taskId)
 {
-    // Wait 1 frame so the sprites don't glitch out.
-    if (tCounter == 1)
-    {
-        CreatePokeblockSprites();
-        gTasks[taskId].func = Task_AmieMain;
-    }
-
-    tCounter++;
+    CreatePokeblockSprites();
+    gTasks[taskId].func = Task_AmieMain;
 }
 
 static void ReloadPokeblockSprites(u8 taskId)
