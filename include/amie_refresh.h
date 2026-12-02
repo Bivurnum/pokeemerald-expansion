@@ -1,6 +1,20 @@
 #ifndef GUARD_AMIE_REFRESH_H
 #define GUARD_AMIE_REFRESH_H
 
+enum AmiePetZones
+{
+    PET_ZONES_BASIC,
+    PET_ZONES_CHARMELEON,
+    PET_ZONES_COUNT
+};
+
+enum AmieFeedZones
+{
+    FEED_ZONE_BASIC,
+    FEED_ZONE_CHARMELEON,
+    FEED_ZONES_COUNT
+};
+
 #define AMIE_PET_SCORE_TARGET       600
 #define AMIE_BAD_PET_SCORE_TARGET   -600
 
@@ -95,20 +109,6 @@ enum AmiePetZoneTypes
     PET_TYPE_FREEZE,
     PET_TYPE_SHOCK,
     PET_TYPE_CUT
-};
-
-enum AmiePetZones
-{
-    PET_ZONES_BASIC,
-    PET_ZONES_CHARMELEON,
-    PET_ZONES_COUNT
-};
-
-enum AmieFeedZones
-{
-    FEED_ZONE_BASIC,
-    FEED_ZONE_CHARMELEON,
-    FEED_ZONES_COUNT
 };
 
 enum AmieMonAnimStates
