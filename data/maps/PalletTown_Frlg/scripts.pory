@@ -448,6 +448,31 @@ PalletTown_EventScript_SignLadyStartShowSign::
 	release
 	end
 
+PalletTown_EventScript_Farmer::
+    lock
+    faceplayer
+    msgbox PalletTown_Text_Farmer
+    applymovement LOCALID_PALLET_FARMER, Common_Movement_FaceOriginalDirection
+    waitmovement 0
+    release
+    end
+
+PalletTown_EventScript_Houndour::
+    lock
+    faceplayer
+    call PalletTown_EventScript_DoHoundourCry
+    applymovement LOCALID_PALLET_HOUNDOUR, Common_Movement_FaceOriginalDirection
+    waitmovement 0
+    release
+    end
+
+PalletTown_EventScript_DoHoundourCry::
+	waitse
+	playmoncry SPECIES_HOUNDOUR, CRY_MODE_NORMAL
+	msgbox PalletTown_Text_Houndour
+	waitmoncry
+	return
+
 PalletTown_Text_OakDontGoOut::
 	.string "OAK: Hey! Wait!\n"
 	.string "Don't go out!$"
@@ -545,5 +570,16 @@ PalletTown_Text_PressStartToOpenMenuCopy::
 	.string "TRAINER TIPS!\p"
 	.string "Press START to open the MENU!$"
 
+PalletTown_Text_Farmer::
+	.string "Mornin'.\p"
+	.string "What am I doin'?\p"
+	.string "I help out the Professor with\n"
+	.string "raisin' the Tauros here.\p"
+	.string "And in turn, he helps with\n"
+	.string "what I need for my family.\p"
+	.string "Help out others, and they will\n"
+	.string "help you out in return.$"
 
+PalletTown_Text_Houndour::
+	.string "Rowf!$"
 `

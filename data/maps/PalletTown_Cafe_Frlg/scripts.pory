@@ -20,14 +20,11 @@ PalletTown_Cafe_EventScript_Greedent::
     end
 
 PalletTown_Cafe_EventScript_DoGreedentCry::
-	textcolor NPC_TEXT_COLOR_NEUTRAL
 	waitse
 	playmoncry SPECIES_GREEDENT, CRY_MODE_NORMAL
 	msgbox PalletTown_Cafe_Text_Greedent
 	waitmoncry
-	call EventScript_RestorePrevTextColor
 	return
-    end
 
 PalletTown_Cafe_EventScript_Camper::
     lock
@@ -86,14 +83,11 @@ PalletTown_Cafe_EventScript_Stoutland::
     end
 
 PalletTown_Cafe_EventScript_DoStoutlandCry::
-	textcolor NPC_TEXT_COLOR_NEUTRAL
 	waitse
 	playmoncry SPECIES_STOUTLAND, CRY_MODE_NORMAL
 	msgbox PalletTown_Cafe_Text_Stoutland
 	waitmoncry
-	call EventScript_RestorePrevTextColor
 	return
-    end
 
 PalletTown_Cafe_EventScript_Littlegirl::
     lock

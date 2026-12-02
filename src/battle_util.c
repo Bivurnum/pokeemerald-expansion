@@ -2215,13 +2215,14 @@ bool32 CanAbilityAbsorbMove(struct DamageContext *ctx)
     case ABILITY_WELL_BAKED_BODY:
         if (ctx->moveType == TYPE_FIRE)
             battleScript = AbsorbedByStatIncreaseAbility(ctx, STAT_DEF, 2);
+        break;
     case ABILITY_WATER_COMPACTION:
         if (ctx->moveType == TYPE_WATER)
             battleScript = AbsorbedByStatIncreaseAbility(ctx, STAT_DEF, 1);
         break;
     case ABILITY_WIND_RIDER:
-        if (IsWindMove(ctx->move))
-            battleScript = AbsorbedByStatIncreaseAbility(ctx, STAT_ATK, 1);
+        if (ctx->moveType == TYPE_FLYING)
+            battleScript = AbsorbedByStatIncreaseAbility(ctx, STAT_SPEED, 1);
         break;
     case ABILITY_FLASH_FIRE:
         if (ctx->moveType == TYPE_FIRE && (B_FLASH_FIRE_FROZEN >= GEN_5 || !(gBattleMons[ctx->battlerDef].status1 & STATUS1_FREEZE)))

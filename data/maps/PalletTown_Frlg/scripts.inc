@@ -899,194 +899,270 @@ PalletTown_EventScript_SignLadyStartShowSign::
 # 450 "data/maps/PalletTown_Frlg/scripts.pory"
 
 # 451 "data/maps/PalletTown_Frlg/scripts.pory"
-PalletTown_Text_OakDontGoOut::
+PalletTown_EventScript_Farmer::
 # 452 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "OAK: Hey! Wait!\n"
+    lock
 # 453 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "Don't go out!$"
+    faceplayer
 # 454 "data/maps/PalletTown_Frlg/scripts.pory"
-
+    msgbox PalletTown_Text_Farmer
 # 455 "data/maps/PalletTown_Frlg/scripts.pory"
-PalletTown_Text_OakGrassUnsafeNeedMon::
+    applymovement LOCALID_PALLET_FARMER, Common_Movement_FaceOriginalDirection
 # 456 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "OAK: It's unsafe!\n"
+    waitmovement 0
 # 457 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "Wild POKéMON live in tall grass!\p"
+    release
 # 458 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "You need your own POKéMON for\n"
+    end
 # 459 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "your protection.\p"
+
 # 460 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "I know!\n"
+PalletTown_EventScript_Houndour::
 # 461 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "Here, come with me!$"
+    lock
 # 462 "data/maps/PalletTown_Frlg/scripts.pory"
-
+    faceplayer
 # 463 "data/maps/PalletTown_Frlg/scripts.pory"
-PalletTown_Text_RaisingMonsToo::
+    call PalletTown_EventScript_DoHoundourCry
 # 464 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "I'm raising POKéMON, too.\p"
+    applymovement LOCALID_PALLET_HOUNDOUR, Common_Movement_FaceOriginalDirection
 # 465 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "When they get strong, they can\n"
+    waitmovement 0
 # 466 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "protect me.$"
+    release
 # 467 "data/maps/PalletTown_Frlg/scripts.pory"
-
+    end
 # 468 "data/maps/PalletTown_Frlg/scripts.pory"
-PalletTown_Text_CanStoreItemsAndMonsInPC::
-# 469 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "Technology is incredible!\p"
-# 470 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "You can now store and recall items\n"
-# 471 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "and POKéMON as data via PC.$"
-# 472 "data/maps/PalletTown_Frlg/scripts.pory"
 
+# 469 "data/maps/PalletTown_Frlg/scripts.pory"
+PalletTown_EventScript_DoHoundourCry::
+# 470 "data/maps/PalletTown_Frlg/scripts.pory"
+	waitse
+# 471 "data/maps/PalletTown_Frlg/scripts.pory"
+	playmoncry SPECIES_HOUNDOUR, CRY_MODE_NORMAL
+# 472 "data/maps/PalletTown_Frlg/scripts.pory"
+	msgbox PalletTown_Text_Houndour
 # 473 "data/maps/PalletTown_Frlg/scripts.pory"
-PalletTown_Text_OakPokemonResearchLab::
+	waitmoncry
 # 474 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "OAK POKéMON RESEARCH LAB$"
+	return
 # 475 "data/maps/PalletTown_Frlg/scripts.pory"
 
 # 476 "data/maps/PalletTown_Frlg/scripts.pory"
-PalletTown_Text_PlayersHouse::
+PalletTown_Text_OakDontGoOut::
 # 477 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "{PLAYER}'s house$"
+	.string "OAK: Hey! Wait!\n"
 # 478 "data/maps/PalletTown_Frlg/scripts.pory"
-
+	.string "Don't go out!$"
 # 479 "data/maps/PalletTown_Frlg/scripts.pory"
-PalletTown_Text_RivalsHouse::
+
 # 480 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "{RIVAL}'s house$"
+PalletTown_Text_OakGrassUnsafeNeedMon::
 # 481 "data/maps/PalletTown_Frlg/scripts.pory"
-
+	.string "OAK: It's unsafe!\n"
 # 482 "data/maps/PalletTown_Frlg/scripts.pory"
-PalletTown_Text_TownSign::
+	.string "Wild POKéMON live in tall grass!\p"
 # 483 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "PALLET TOWN\n"
+	.string "You need your own POKéMON for\n"
 # 484 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "Shades of your journey await!$"
+	.string "your protection.\p"
 # 485 "data/maps/PalletTown_Frlg/scripts.pory"
-
+	.string "I know!\n"
 # 486 "data/maps/PalletTown_Frlg/scripts.pory"
-PalletTown_Text_OakLetMeSeePokedex::
+	.string "Here, come with me!$"
 # 487 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "OAK: Ah, {PLAYER}!\n"
-# 488 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "You're back, are you?\p"
-# 489 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "How much have you filled in your\n"
-# 490 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "POKéDEX?\p"
-# 491 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "May I see it?\p"
-# 492 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "Let's see…$"
-# 493 "data/maps/PalletTown_Frlg/scripts.pory"
 
+# 488 "data/maps/PalletTown_Frlg/scripts.pory"
+PalletTown_Text_RaisingMonsToo::
+# 489 "data/maps/PalletTown_Frlg/scripts.pory"
+	.string "I'm raising POKéMON, too.\p"
+# 490 "data/maps/PalletTown_Frlg/scripts.pory"
+	.string "When they get strong, they can\n"
+# 491 "data/maps/PalletTown_Frlg/scripts.pory"
+	.string "protect me.$"
+# 492 "data/maps/PalletTown_Frlg/scripts.pory"
+
+# 493 "data/maps/PalletTown_Frlg/scripts.pory"
+PalletTown_Text_CanStoreItemsAndMonsInPC::
 # 494 "data/maps/PalletTown_Frlg/scripts.pory"
-PalletTown_Text_CaughtXPuttingInHonestEffort::
+	.string "Technology is incredible!\p"
 # 495 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "You've caught {STR_VAR_2}…\p"
+	.string "You can now store and recall items\n"
 # 496 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "Hm, it looks as if you're putting\n"
+	.string "and POKéMON as data via PC.$"
 # 497 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "in an honest effort.\p"
+
 # 498 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "When you manage to fill it some\n"
+PalletTown_Text_OakPokemonResearchLab::
 # 499 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "more, come show me, please.$"
+	.string "OAK POKéMON RESEARCH LAB$"
 # 500 "data/maps/PalletTown_Frlg/scripts.pory"
 
 # 501 "data/maps/PalletTown_Frlg/scripts.pory"
-PalletTown_Text_CaughtXImpressiveFollowMe::
+PalletTown_Text_PlayersHouse::
 # 502 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "You've caught… {STR_VAR_2}!?\n"
+	.string "{PLAYER}'s house$"
 # 503 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "Now, this is impressive!\p"
+
 # 504 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "There's something I wanted to ask\n"
+PalletTown_Text_RivalsHouse::
 # 505 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "of you, {PLAYER}.\p"
+	.string "{RIVAL}'s house$"
 # 506 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "Come.\n"
+
 # 507 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "Follow me.$"
+PalletTown_Text_TownSign::
 # 508 "data/maps/PalletTown_Frlg/scripts.pory"
-
+	.string "PALLET TOWN\n"
 # 509 "data/maps/PalletTown_Frlg/scripts.pory"
-PalletTown_Text_OakYouEnjoyingTraveling::
+	.string "Shades of your journey await!$"
 # 510 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "OAK: Ah, {PLAYER}!\n"
+
 # 511 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "You seem to be enjoying traveling.\p"
+PalletTown_Text_OakLetMeSeePokedex::
 # 512 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "Knowing you, {PLAYER}, I can easily\n"
+	.string "OAK: Ah, {PLAYER}!\n"
 # 513 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "imagine you going out to even more\l"
+	.string "You're back, are you?\p"
 # 514 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "exotic locales.\p"
+	.string "How much have you filled in your\n"
 # 515 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "Good for you, good for you.\n"
+	.string "POKéDEX?\p"
 # 516 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "Hohoho.$"
+	.string "May I see it?\p"
 # 517 "data/maps/PalletTown_Frlg/scripts.pory"
-
+	.string "Let's see…$"
 # 518 "data/maps/PalletTown_Frlg/scripts.pory"
-@ For the NPC in Pallet Town that talks about the Trainer Tips sign
+
 # 519 "data/maps/PalletTown_Frlg/scripts.pory"
-PalletTown_Text_HmmIsThatRight::
+PalletTown_Text_CaughtXPuttingInHonestEffort::
 # 520 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "Hmm…\n"
+	.string "You've caught {STR_VAR_2}…\p"
 # 521 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "Is that right…$"
+	.string "Hm, it looks as if you're putting\n"
 # 522 "data/maps/PalletTown_Frlg/scripts.pory"
-
+	.string "in an honest effort.\p"
 # 523 "data/maps/PalletTown_Frlg/scripts.pory"
-PalletTown_Text_OhLookLook::
+	.string "When you manage to fill it some\n"
 # 524 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "Oh!\n"
+	.string "more, come show me, please.$"
 # 525 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "Look, look!$"
+
 # 526 "data/maps/PalletTown_Frlg/scripts.pory"
-
+PalletTown_Text_CaughtXImpressiveFollowMe::
 # 527 "data/maps/PalletTown_Frlg/scripts.pory"
-PalletTown_Text_ReadItReadIt::
+	.string "You've caught… {STR_VAR_2}!?\n"
 # 528 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "Read it, read it!$"
+	.string "Now, this is impressive!\p"
 # 529 "data/maps/PalletTown_Frlg/scripts.pory"
-
+	.string "There's something I wanted to ask\n"
 # 530 "data/maps/PalletTown_Frlg/scripts.pory"
-@ Used by sign
+	.string "of you, {PLAYER}.\p"
 # 531 "data/maps/PalletTown_Frlg/scripts.pory"
-PalletTown_Text_PressStartToOpenMenu::
+	.string "Come.\n"
 # 532 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "TRAINER TIPS\p"
+	.string "Follow me.$"
 # 533 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "Press START to open the MENU!$"
+
 # 534 "data/maps/PalletTown_Frlg/scripts.pory"
-
+PalletTown_Text_OakYouEnjoyingTraveling::
 # 535 "data/maps/PalletTown_Frlg/scripts.pory"
-PalletTown_Text_SignsAreUsefulArentThey::
+	.string "OAK: Ah, {PLAYER}!\n"
 # 536 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "Signs are useful, aren't they?$"
+	.string "You seem to be enjoying traveling.\p"
 # 537 "data/maps/PalletTown_Frlg/scripts.pory"
-
+	.string "Knowing you, {PLAYER}, I can easily\n"
 # 538 "data/maps/PalletTown_Frlg/scripts.pory"
-PalletTown_Text_LookCopiedTrainerTipsSign::
+	.string "imagine you going out to even more\l"
 # 539 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "Look, look!\p"
+	.string "exotic locales.\p"
 # 540 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "I copied what it said on one of\n"
+	.string "Good for you, good for you.\n"
 # 541 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "those TRAINER TIPS signs!$"
+	.string "Hohoho.$"
 # 542 "data/maps/PalletTown_Frlg/scripts.pory"
 
 # 543 "data/maps/PalletTown_Frlg/scripts.pory"
-@ Used by NPC
+@ For the NPC in Pallet Town that talks about the Trainer Tips sign
 # 544 "data/maps/PalletTown_Frlg/scripts.pory"
-PalletTown_Text_PressStartToOpenMenuCopy::
+PalletTown_Text_HmmIsThatRight::
 # 545 "data/maps/PalletTown_Frlg/scripts.pory"
-	.string "TRAINER TIPS!\p"
+	.string "Hmm…\n"
 # 546 "data/maps/PalletTown_Frlg/scripts.pory"
+	.string "Is that right…$"
+# 547 "data/maps/PalletTown_Frlg/scripts.pory"
+
+# 548 "data/maps/PalletTown_Frlg/scripts.pory"
+PalletTown_Text_OhLookLook::
+# 549 "data/maps/PalletTown_Frlg/scripts.pory"
+	.string "Oh!\n"
+# 550 "data/maps/PalletTown_Frlg/scripts.pory"
+	.string "Look, look!$"
+# 551 "data/maps/PalletTown_Frlg/scripts.pory"
+
+# 552 "data/maps/PalletTown_Frlg/scripts.pory"
+PalletTown_Text_ReadItReadIt::
+# 553 "data/maps/PalletTown_Frlg/scripts.pory"
+	.string "Read it, read it!$"
+# 554 "data/maps/PalletTown_Frlg/scripts.pory"
+
+# 555 "data/maps/PalletTown_Frlg/scripts.pory"
+@ Used by sign
+# 556 "data/maps/PalletTown_Frlg/scripts.pory"
+PalletTown_Text_PressStartToOpenMenu::
+# 557 "data/maps/PalletTown_Frlg/scripts.pory"
+	.string "TRAINER TIPS\p"
+# 558 "data/maps/PalletTown_Frlg/scripts.pory"
 	.string "Press START to open the MENU!$"
+# 559 "data/maps/PalletTown_Frlg/scripts.pory"
+
+# 560 "data/maps/PalletTown_Frlg/scripts.pory"
+PalletTown_Text_SignsAreUsefulArentThey::
+# 561 "data/maps/PalletTown_Frlg/scripts.pory"
+	.string "Signs are useful, aren't they?$"
+# 562 "data/maps/PalletTown_Frlg/scripts.pory"
+
+# 563 "data/maps/PalletTown_Frlg/scripts.pory"
+PalletTown_Text_LookCopiedTrainerTipsSign::
+# 564 "data/maps/PalletTown_Frlg/scripts.pory"
+	.string "Look, look!\p"
+# 565 "data/maps/PalletTown_Frlg/scripts.pory"
+	.string "I copied what it said on one of\n"
+# 566 "data/maps/PalletTown_Frlg/scripts.pory"
+	.string "those TRAINER TIPS signs!$"
+# 567 "data/maps/PalletTown_Frlg/scripts.pory"
+
+# 568 "data/maps/PalletTown_Frlg/scripts.pory"
+@ Used by NPC
+# 569 "data/maps/PalletTown_Frlg/scripts.pory"
+PalletTown_Text_PressStartToOpenMenuCopy::
+# 570 "data/maps/PalletTown_Frlg/scripts.pory"
+	.string "TRAINER TIPS!\p"
+# 571 "data/maps/PalletTown_Frlg/scripts.pory"
+	.string "Press START to open the MENU!$"
+# 572 "data/maps/PalletTown_Frlg/scripts.pory"
+
+# 573 "data/maps/PalletTown_Frlg/scripts.pory"
+PalletTown_Text_Farmer::
+# 574 "data/maps/PalletTown_Frlg/scripts.pory"
+	.string "Mornin'.\p"
+# 575 "data/maps/PalletTown_Frlg/scripts.pory"
+	.string "What am I doin'?\p"
+# 576 "data/maps/PalletTown_Frlg/scripts.pory"
+	.string "I help out the Professor with\n"
+# 577 "data/maps/PalletTown_Frlg/scripts.pory"
+	.string "raisin' the Tauros here.\p"
+# 578 "data/maps/PalletTown_Frlg/scripts.pory"
+	.string "And in turn, he helps with\n"
+# 579 "data/maps/PalletTown_Frlg/scripts.pory"
+	.string "what I need for my family.\p"
+# 580 "data/maps/PalletTown_Frlg/scripts.pory"
+	.string "Help out others, and they will\n"
+# 581 "data/maps/PalletTown_Frlg/scripts.pory"
+	.string "help you out in return.$"
+# 582 "data/maps/PalletTown_Frlg/scripts.pory"
+
+# 583 "data/maps/PalletTown_Frlg/scripts.pory"
+PalletTown_Text_Houndour::
+# 584 "data/maps/PalletTown_Frlg/scripts.pory"
+	.string "Rowf!$"

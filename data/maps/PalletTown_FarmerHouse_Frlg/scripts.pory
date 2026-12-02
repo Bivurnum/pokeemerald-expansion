@@ -1,0 +1,52 @@
+raw `PalletTown_FarmerHouse_Frlg_MapScripts::
+    .byte 0
+
+PalletTown_FarmerHouse_EventScript_Woman::
+    lock
+    faceplayer
+    msgbox PalletTown_FarmerHouse_Text_Woman
+    applymovement LOCALID_PALLET_FARMER_WIFE, Common_Movement_FaceOriginalDirection
+    waitmovement 0
+    release
+    end
+
+PalletTown_FarmerHouse_EventScript_Boy::
+    lock
+    faceplayer
+    msgbox PalletTown_FarmerHouse_Text_Boy
+    applymovement LOCALID_PALLET_FARMER_SON, Common_Movement_FaceOriginalDirection
+    waitmovement 0
+    release
+    end
+
+PalletTown_FarmerHouse_EventScript_Meowth::
+    lock
+    faceplayer
+    call PalletTown_FarmerHouse_EventScript_DoMeowthCry
+    applymovement LOCALID_PALLET_MEOWTH, Common_Movement_FaceOriginalDirection
+    waitmovement 0
+    release
+    end
+
+PalletTown_FarmerHouse_EventScript_DoMeowthCry::
+    waitse
+    playmoncry SPECIES_MEOWTH, CRY_MODE_NORMAL
+    msgbox PalletTown_FarmerHouse_Text_Meowth
+    waitmoncry
+    return
+
+PalletTown_FarmerHouse_Text_Woman::
+    .string "Ah, {PLAYER}, good morning!\p"
+    .string "Getting prepared for your\n"
+    .string "adventure?\p"
+    .string "Don't forget to rest every\n"
+    .string "now and then, and don't\n"
+    .string "push your Pokemon too hard.$"
+
+PalletTown_FarmerHouse_Text_Boy::
+    .string "When I grow up, I'm gonna\n"
+    .string "help raise Pokemon like my Pa!$"
+
+PalletTown_FarmerHouse_Text_Meowth::
+    .string "Mrrrrow?$"
+`
