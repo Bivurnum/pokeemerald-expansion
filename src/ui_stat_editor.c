@@ -562,7 +562,7 @@ static void Task_StatEditorConfirmChanges(u8 taskId)
 //
 static struct Pokemon *ReturnPartyMon()
 {
-    return &gPlayerParty[sStatEditorDataPtr->partyid];
+    return &gParties[B_TRAINER_PLAYER][sStatEditorDataPtr->partyid];
 }
 
 #define MON_ICON_X     32 + 8
@@ -1042,6 +1042,7 @@ static void HandleEditingStatInput(u32 input)
                     break;
                 }
             }
+            break;
         case EDIT_INPUT_INCREASE_STATE:
             for (iterator = 0; iterator < INCREASE_DECREASE_AMOUNT; iterator++)
             {
