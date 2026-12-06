@@ -128,8 +128,6 @@ struct AmieZone
     s16 bottomY;
 };
 
-extern EWRAM_DATA struct AmieData *gAmieData;
-
 extern const struct AmieZone AmieRefreshPetZones[][NUM_AMIE_PET_AREAS];
 extern const struct AmieZone AmieRefreshFeedZones[FEED_ZONES_COUNT];
 
