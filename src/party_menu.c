@@ -1417,16 +1417,6 @@ u8 GetPartyMenuType(void)
     return gPartyMenu.menuType;
 }
 
-static void Task_WaitForAmieFade(u8 taskId)
-{
-    if (!gPaletteFade.active)
-    {
-        SetMainCallback2(CB2_InitAmie);
-        FreePartyPointers();
-        DestroyTask(taskId);
-    }
-}
-
 void Task_HandleChooseMonInput(u8 taskId)
 {
     if (!gPaletteFade.active && MenuHelpers_ShouldWaitForLinkRecv() != TRUE)
@@ -1460,9 +1450,9 @@ void Task_HandleChooseMonInput(u8 taskId)
                 else
                 {
                     PlaySE(SE_SELECT);
-                    FadeScreen(FADE_TO_BLACK, 0);
                     gSpecialVar_0x8004 = *slotPtr;
-                    gTasks[taskId].func = Task_WaitForAmieFade;
+                    gPartyMenu.exitCallback = CB2_InitAmie;
+                    Task_ClosePartyMenu(taskId);
                     return;
                 }
             }
