@@ -863,7 +863,7 @@ void CB2_InitAmie(void)
         gSprites[gAmieData->monSpriteId].callback = SpriteCB_Mon;
         StartSpriteAffineAnim(&gSprites[gAmieData->monSpriteId], 0);
 
-        // Create Pokemon back sprite
+        // Create Pokémon back sprite
         if (Random() % 100 < AR_FACE_AWAY_CHANCE)
         {
             gSprites[gAmieData->monSpriteId].invisible = TRUE;
@@ -1072,6 +1072,7 @@ static void Task_AmieEndFade(u8 taskId)
         DestroySpriteAndFreeResources(&gSprites[gAmieData->handSpriteId]);
         DestroySpriteAndFreeResources(&gSprites[gAmieData->pokeblockIconSpriteId]);
         DestroySpriteAndFreeResources(&gSprites[gAmieData->exitIconSpriteId]);
+        FreeAllWindowBuffers();
         Free(gAmieData);
         gAmieData = NULL;
         SetMainCallback2(CB2_PartyMenuFromStartMenu);
