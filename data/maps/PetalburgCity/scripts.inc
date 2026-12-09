@@ -222,7 +222,9 @@ PetalburgCity_EventScript_GymSign::
 	end
 
 PetalburgCity_EventScript_CitySign::
-	msgbox PetalburgCity_Text_CitySign, MSGBOX_SIGN
+	lock
+	startlickitunggame
+	release
 	end
 
 PetalburgCity_EventScript_Gentleman::
