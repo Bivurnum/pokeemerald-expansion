@@ -43,6 +43,55 @@ EWRAM_DATA struct LTGData * sLTGData = NULL;
 
 #define TAG_LTG_P1  0x2000
 
+// Player movement directions
+#define LTG_DIR_IDLE         0
+#define LTG_DIR_DOWN         1
+#define LTG_DIR_UP           2
+#define LTG_DIR_LEFT         4
+#define LTG_DIR_RIGHT        8
+#define LTG_DIR_UP_LEFT      LTG_DIR_UP + LTG_DIR_LEFT
+#define LTG_DIR_UP_RIGHT     LTG_DIR_UP + LTG_DIR_RIGHT
+#define LTG_DIR_DOWN_LEFT    LTG_DIR_DOWN + LTG_DIR_LEFT
+#define LTG_DIR_DOWN_RIGHT   LTG_DIR_DOWN + LTG_DIR_RIGHT
+
+enum PlayerSpriteStates {
+    IDLE,
+    WALKING,
+    LICKING
+};
+
+enum PlayerAnims {
+    IDLE_DOWN,
+    WALK_DOWN,
+    IDLE_UP,
+    WALK_UP,
+    IDLE_LEFT,
+    WALK_LEFT,
+    IDLE_RIGHT,
+    WALK_RIGHT,
+    IDLE_DOWN_LEFT,
+    WALK_DOWN_LEFT,
+    IDLE_DOWN_RIGHT,
+    WALK_DOWN_RIGHT,
+    IDLE_UP_LEFT,
+    WALK_UP_LEFT,
+    IDLE_UP_RIGHT,
+    WALK_UP_RIGHT,
+    LICK_UP,
+    LICK_DOWN,
+    LICK_LEFT,
+    LICK_RIGHT,
+    LICK_DOWN_LEFT,
+    LICK_DOWN_RIGHT,
+    LICK_UP_LEFT,
+    LICK_UP_RIGHT
+};
+
+// Sprite data
+#define sSpriteState    sprite->data[0]
+#define sDirection      sprite->data[1]
+#define sCounter        sprite->data[2]
+
 static const struct WindowTemplate sWindowTemplates[] =
 {
     {
@@ -90,7 +139,24 @@ static const struct BgTemplate sBgTemplates[3] =
 
 static const struct SpriteFrameImage sPicTable_Lickitung[] =
 {
-    LTG_FRAME(sLickitung_Gfx, 0, 8, 8),
+    LTG_FRAME(sLickitung_Gfx, 0, 4, 4),
+    LTG_FRAME(sLickitung_Gfx, 1, 4, 4),
+    LTG_FRAME(sLickitung_Gfx, 2, 4, 4),
+    LTG_FRAME(sLickitung_Gfx, 3, 4, 4),
+    LTG_FRAME(sLickitung_Gfx, 4, 4, 4),
+    LTG_FRAME(sLickitung_Gfx, 5, 4, 4),
+    LTG_FRAME(sLickitung_Gfx, 6, 4, 4),
+    LTG_FRAME(sLickitung_Gfx, 7, 4, 4),
+    LTG_FRAME(sLickitung_Gfx, 8, 4, 4),
+    LTG_FRAME(sLickitung_Gfx, 9, 4, 4),
+    LTG_FRAME(sLickitung_Gfx, 10, 4, 4),
+    LTG_FRAME(sLickitung_Gfx, 11, 4, 4),
+    LTG_FRAME(sLickitung_Gfx, 12, 4, 4),
+    LTG_FRAME(sLickitung_Gfx, 13, 4, 4),
+    LTG_FRAME(sLickitung_Gfx, 14, 4, 4),
+    LTG_FRAME(sLickitung_Gfx, 15, 4, 4),
+    LTG_FRAME(sLickitung_Gfx, 16, 4, 4),
+    LTG_FRAME(sLickitung_Gfx, 17, 4, 4),
 };
 
 static const union AnimCmd sAnim_Normal[] =
@@ -99,22 +165,221 @@ static const union AnimCmd sAnim_Normal[] =
     ANIMCMD_END
 };
 
+static const union AnimCmd sAnim_PlayerIdleDown[] =
+{
+    ANIMCMD_FRAME(.imageValue = 0, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_PlayerWalkDown[] =
+{
+    ANIMCMD_FRAME(.imageValue = 5, .duration = 10),
+    ANIMCMD_FRAME(.imageValue = 0, .duration = 10),
+    ANIMCMD_FRAME(.imageValue = 5, .duration = 10, .hFlip = TRUE),
+    ANIMCMD_FRAME(.imageValue = 0, .duration = 10),
+    ANIMCMD_JUMP(0)
+};
+
+static const union AnimCmd sAnim_PlayerIdleUp[] =
+{
+    ANIMCMD_FRAME(.imageValue = 4, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_PlayerWalkUp[] =
+{
+    ANIMCMD_FRAME(.imageValue = 12, .duration = 10),
+    ANIMCMD_FRAME(.imageValue = 4, .duration = 10),
+    ANIMCMD_FRAME(.imageValue = 12, .duration = 10, .hFlip = TRUE),
+    ANIMCMD_FRAME(.imageValue = 4, .duration = 10),
+    ANIMCMD_JUMP(0)
+};
+
+static const union AnimCmd sAnim_PlayerIdleLeft[] =
+{
+    ANIMCMD_FRAME(.imageValue = 2, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_PlayerWalkLeft[] =
+{
+    ANIMCMD_FRAME(.imageValue = 8, .duration = 10),
+    ANIMCMD_FRAME(.imageValue = 2, .duration = 10),
+    ANIMCMD_FRAME(.imageValue = 9, .duration = 10),
+    ANIMCMD_FRAME(.imageValue = 2, .duration = 10),
+    ANIMCMD_JUMP(0)
+};
+
+static const union AnimCmd sAnim_PlayerIdleRight[] =
+{
+    ANIMCMD_FRAME(.imageValue = 2, .duration = 1, .hFlip = TRUE),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_PlayerWalkRight[] =
+{
+    ANIMCMD_FRAME(.imageValue = 8, .duration = 10, .hFlip = TRUE),
+    ANIMCMD_FRAME(.imageValue = 2, .duration = 10, .hFlip = TRUE),
+    ANIMCMD_FRAME(.imageValue = 9, .duration = 10, .hFlip = TRUE),
+    ANIMCMD_FRAME(.imageValue = 2, .duration = 10, .hFlip = TRUE),
+    ANIMCMD_JUMP(0)
+};
+
+static const union AnimCmd sAnim_PlayerIdleDownLeft[] =
+{
+    ANIMCMD_FRAME(.imageValue = 1, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_PlayerWalkDownLeft[] =
+{
+    ANIMCMD_FRAME(.imageValue = 6, .duration = 10),
+    ANIMCMD_FRAME(.imageValue = 1, .duration = 10),
+    ANIMCMD_FRAME(.imageValue = 7, .duration = 10),
+    ANIMCMD_FRAME(.imageValue = 1, .duration = 10),
+    ANIMCMD_JUMP(0)
+};
+
+static const union AnimCmd sAnim_PlayerIdleDownRight[] =
+{
+    ANIMCMD_FRAME(.imageValue = 1, .duration = 1, .hFlip = TRUE),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_PlayerWalkDownRight[] =
+{
+    ANIMCMD_FRAME(.imageValue = 6, .duration = 10, .hFlip = TRUE),
+    ANIMCMD_FRAME(.imageValue = 1, .duration = 10, .hFlip = TRUE),
+    ANIMCMD_FRAME(.imageValue = 7, .duration = 10, .hFlip = TRUE),
+    ANIMCMD_FRAME(.imageValue = 1, .duration = 10, .hFlip = TRUE),
+    ANIMCMD_JUMP(0)
+};
+
+static const union AnimCmd sAnim_PlayerIdleUpLeft[] =
+{
+    ANIMCMD_FRAME(.imageValue = 3, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_PlayerWalkUpLeft[] =
+{
+    ANIMCMD_FRAME(.imageValue = 10, .duration = 10),
+    ANIMCMD_FRAME(.imageValue = 3, .duration = 10),
+    ANIMCMD_FRAME(.imageValue = 11, .duration = 10),
+    ANIMCMD_FRAME(.imageValue = 3, .duration = 10),
+    ANIMCMD_JUMP(0)
+};
+
+static const union AnimCmd sAnim_PlayerIdleUpRight[] =
+{
+    ANIMCMD_FRAME(.imageValue = 3, .duration = 1, .hFlip = TRUE),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_PlayerWalkUpRight[] =
+{
+    ANIMCMD_FRAME(.imageValue = 10, .duration = 10, .hFlip = TRUE),
+    ANIMCMD_FRAME(.imageValue = 3, .duration = 10, .hFlip = TRUE),
+    ANIMCMD_FRAME(.imageValue = 11, .duration = 10, .hFlip = TRUE),
+    ANIMCMD_FRAME(.imageValue = 3, .duration = 10, .hFlip = TRUE),
+    ANIMCMD_JUMP(0)
+};
+
+static const union AnimCmd sAnim_PlayerLickUp[] =
+{
+    ANIMCMD_FRAME(.imageValue = 17, .duration = 60),
+    ANIMCMD_FRAME(.imageValue = 4, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_PlayerLickDown[] =
+{
+    ANIMCMD_FRAME(.imageValue = 13, .duration = 60),
+    ANIMCMD_FRAME(.imageValue = 0, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_PlayerLickLeft[] =
+{
+    ANIMCMD_FRAME(.imageValue = 15, .duration = 60),
+    ANIMCMD_FRAME(.imageValue = 2, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_PlayerLickRight[] =
+{
+    ANIMCMD_FRAME(.imageValue = 15, .duration = 60, .hFlip = TRUE),
+    ANIMCMD_FRAME(.imageValue = 2, .duration = 1, .hFlip = TRUE),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_PlayerLickDownLeft[] =
+{
+    ANIMCMD_FRAME(.imageValue = 14, .duration = 60),
+    ANIMCMD_FRAME(.imageValue = 1, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_PlayerLickDownRight[] =
+{
+    ANIMCMD_FRAME(.imageValue = 14, .duration = 60, .hFlip = TRUE),
+    ANIMCMD_FRAME(.imageValue = 1, .duration = 1, .hFlip = TRUE),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_PlayerLickUpLeft[] =
+{
+    ANIMCMD_FRAME(.imageValue = 16, .duration = 60),
+    ANIMCMD_FRAME(.imageValue = 3, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_PlayerLickUpRight[] =
+{
+    ANIMCMD_FRAME(.imageValue = 16, .duration = 60, .hFlip = TRUE),
+    ANIMCMD_FRAME(.imageValue = 3, .duration = 1, .hFlip = TRUE),
+    ANIMCMD_END
+};
+
 static const union AnimCmd * const sAnims_Lickitung[] =
 {
-    sAnim_Normal,
+    [IDLE_UP] = sAnim_PlayerIdleUp,
+    [WALK_UP] = sAnim_PlayerWalkUp,
+    [IDLE_DOWN] = sAnim_PlayerIdleDown,
+    [WALK_DOWN] = sAnim_PlayerWalkDown,
+    [IDLE_LEFT] = sAnim_PlayerIdleLeft,
+    [WALK_LEFT] = sAnim_PlayerWalkLeft,
+    [IDLE_RIGHT] = sAnim_PlayerIdleRight,
+    [WALK_RIGHT] = sAnim_PlayerWalkRight,
+    [IDLE_DOWN_LEFT] = sAnim_PlayerIdleDownLeft,
+    [WALK_DOWN_LEFT] = sAnim_PlayerWalkDownLeft,
+    [IDLE_DOWN_RIGHT] = sAnim_PlayerIdleDownRight,
+    [WALK_DOWN_RIGHT] = sAnim_PlayerWalkDownRight,
+    [IDLE_UP_LEFT] = sAnim_PlayerIdleUpLeft,
+    [WALK_UP_LEFT] = sAnim_PlayerWalkUpLeft,
+    [IDLE_UP_RIGHT] = sAnim_PlayerIdleUpRight,
+    [WALK_UP_RIGHT] = sAnim_PlayerWalkUpRight,
+    [LICK_UP] = sAnim_PlayerLickUp,
+    [LICK_DOWN] = sAnim_PlayerLickDown,
+    [LICK_LEFT] = sAnim_PlayerLickLeft,
+    [LICK_RIGHT] = sAnim_PlayerLickRight,
+    [LICK_DOWN_LEFT] = sAnim_PlayerLickDownLeft,
+    [LICK_DOWN_RIGHT] = sAnim_PlayerLickDownRight,
+    [LICK_UP_LEFT] = sAnim_PlayerLickUpLeft,
+    [LICK_UP_RIGHT] = sAnim_PlayerLickUpRight,
 };
 
 static const struct OamData sOam_Lickitung =
 {
     .y = DISPLAY_HEIGHT,
-    .affineMode = ST_OAM_AFFINE_DOUBLE,
+    .affineMode = ST_OAM_AFFINE_OFF,
     .objMode = ST_OAM_OBJ_NORMAL,
     .mosaic = FALSE,
     .bpp = ST_OAM_4BPP,
-    .shape = SPRITE_SHAPE(64x64),
+    .shape = SPRITE_SHAPE(32x32),
     .x = 0,
     .matrixNum = 0,
-    .size = SPRITE_SIZE(64x64),
+    .size = SPRITE_SIZE(32x32),
     .tileNum = 0,
     .priority = 1,
     .paletteNum = 0,
@@ -263,6 +528,171 @@ static void Task_LTGMain(u8 taskId)
 
 }
 
+static u8 GetLickitungDirection(void)
+{
+    u8 direction = LTG_DIR_IDLE;
+
+    if (JOY_HELD(DPAD_UP) || JOY_NEW(DPAD_UP))
+        direction += LTG_DIR_UP;
+
+    if (JOY_HELD(DPAD_DOWN) || JOY_NEW(DPAD_DOWN))
+        direction += LTG_DIR_DOWN;
+
+    if (JOY_HELD(DPAD_LEFT) || JOY_NEW(DPAD_LEFT))
+        direction += LTG_DIR_LEFT;
+
+    if (JOY_HELD(DPAD_RIGHT) || JOY_NEW(DPAD_RIGHT))
+        direction += LTG_DIR_RIGHT;
+
+    return direction;
+}
+
+static void TryChangePlayerSpriteAnim(struct Sprite* sprite, u8 newDirection)
+{
+    if (newDirection == LTG_DIR_IDLE)
+    {
+        u8 idleDirection;
+        switch (sDirection)
+        {
+        case LTG_DIR_UP:
+            idleDirection = IDLE_UP;
+            break;
+        case LTG_DIR_DOWN:
+            idleDirection = IDLE_DOWN;
+            break;
+        case LTG_DIR_LEFT:
+            idleDirection = IDLE_LEFT;
+            break;
+        case LTG_DIR_RIGHT:
+            idleDirection = IDLE_RIGHT;
+            break;
+        case LTG_DIR_UP_LEFT:
+            idleDirection = IDLE_UP_LEFT;
+            break;
+        case LTG_DIR_UP_RIGHT:
+            idleDirection = IDLE_UP_RIGHT;
+            break;
+        case LTG_DIR_DOWN_LEFT:
+            idleDirection = IDLE_DOWN_LEFT;
+            break;
+        case LTG_DIR_DOWN_RIGHT:
+            idleDirection = IDLE_DOWN_RIGHT;
+            break;
+        default:
+            idleDirection = IDLE_RIGHT;
+            sSpriteState = IDLE;
+            return;
+        }
+        StartSpriteAnim(sprite, idleDirection);
+        sSpriteState = IDLE;
+    }
+    else
+    {
+        u8 walkDirection = 1;
+
+        switch (newDirection)
+        {
+        case LTG_DIR_UP:
+            walkDirection = WALK_UP;
+            break;
+        case LTG_DIR_DOWN:
+            walkDirection = WALK_DOWN;
+            break;
+        case LTG_DIR_LEFT:
+            walkDirection = WALK_LEFT;
+            break;
+        case LTG_DIR_RIGHT:
+            walkDirection = WALK_RIGHT;
+            break;
+        case LTG_DIR_UP_LEFT:
+            walkDirection = WALK_UP_LEFT;
+            break;
+        case LTG_DIR_UP_RIGHT:
+            walkDirection = WALK_UP_RIGHT;
+            break;
+        case LTG_DIR_DOWN_LEFT:
+            walkDirection = WALK_DOWN_LEFT;
+            break;
+        case LTG_DIR_DOWN_RIGHT:
+            walkDirection = WALK_DOWN_RIGHT;
+            break;
+        }
+
+        if (sSpriteState == WALKING)
+        {
+            sprite->animNum = walkDirection;
+        }
+        else
+        {
+            StartSpriteAnim(sprite, walkDirection);
+            sSpriteState = WALKING;
+        }
+    }
+
+    sDirection = newDirection;
+}
+
+static const u8 sIdleToLickAnimConvert[][2] =
+{
+    { IDLE_DOWN,       17 },
+    { IDLE_UP,         14 },
+    { IDLE_LEFT,       14 },
+    { IDLE_RIGHT,      13 },
+    { IDLE_DOWN_LEFT,  12 },
+    { IDLE_DOWN_RIGHT, 11 },
+    { IDLE_UP_LEFT,    10 },
+    { IDLE_UP_RIGHT,   9  }
+};
+
+static void TryStartLickAnim(struct Sprite* sprite)
+{
+    u8 lickAnim;
+    switch (sDirection)
+    {
+    case LTG_DIR_UP:
+        lickAnim = LICK_UP;
+        break;
+    case LTG_DIR_DOWN:
+        lickAnim = LICK_DOWN;
+        break;
+    case LTG_DIR_LEFT:
+        lickAnim = LICK_LEFT;
+        break;
+    case LTG_DIR_RIGHT:
+        lickAnim = LICK_RIGHT;
+        break;
+    case LTG_DIR_UP_LEFT:
+        lickAnim = LICK_UP_LEFT;
+        break;
+    case LTG_DIR_UP_RIGHT:
+        lickAnim = LICK_UP_RIGHT;
+        break;
+    case LTG_DIR_DOWN_LEFT:
+        lickAnim = LICK_DOWN_LEFT;
+        break;
+    case LTG_DIR_DOWN_RIGHT:
+        lickAnim = LICK_DOWN_RIGHT;
+        break;
+    case LTG_DIR_IDLE:
+        u32 lickGap = 0;
+
+        for (u32 i = 0; i < 8; i++)
+        {
+            if (sprite->animNum == sIdleToLickAnimConvert[i][0])
+                lickGap = sIdleToLickAnimConvert[i][1];
+        }
+        DebugPrintf("HERE");
+
+        lickAnim = sprite->animNum + lickGap;
+        break;
+    default:
+        lickAnim = sprite->animNum;
+    }
+    DebugPrintf("lickAnim: %u", lickAnim);
+    StartSpriteAnim(sprite, lickAnim);
+    sSpriteState = LICKING;
+}
+
 enum DiagonalStarts
 {
     LTG_BOTTOM_LEFT,
@@ -291,9 +721,36 @@ static const s16 sDiagonalStarts[4][2] =
 
 static void SpriteCB_Player(struct Sprite *sprite)
 {
+    if (sSpriteState == LICKING)
+    {
+        if (sprite->animEnded)
+        {
+            sSpriteState = IDLE;
+            sDirection = LTG_DIR_IDLE;
+        }
+        else
+        {
+            return;
+        }
+    }
+
+    u8 newDirection = GetLickitungDirection();
+
+    if (sDirection != newDirection)
+        TryChangePlayerSpriteAnim(sprite, newDirection);
+
+    if (JOY_NEW(A_BUTTON))
+    {
+        TryStartLickAnim(sprite);
+        return;
+    }
+
+    sCounter++;
+
     if (JOY_HELD(DPAD_DOWN))
     {
-        sprite->y++;
+        if (sCounter % 2 == 0)
+            sprite->y++;
 
         if (sprite->x < sDiagonalStarts[LTG_BOTTOM_LEFT][DIAG_X] + PIXELS_PER_DIAGONAL)
         {
@@ -318,7 +775,8 @@ static void SpriteCB_Player(struct Sprite *sprite)
 
     if (JOY_HELD(DPAD_LEFT))
     {
-        sprite->x--;
+        if (sCounter % 2 == 0)
+            sprite->x--;
 
         if (sprite->y < sDiagonalStarts[LTG_TOP_LEFT][DIAG_Y])
         {
@@ -343,9 +801,9 @@ static void SpriteCB_Player(struct Sprite *sprite)
 
     if (JOY_HELD(DPAD_RIGHT))
     {
-        sprite->x++;
+        if (sCounter % 2 == 0)
+            sprite->x++;
 
-        // HERE
         if (sprite->y < sDiagonalStarts[LTG_TOP_RIGHT][DIAG_Y])
         {
             if (sprite->x >= sDiagonalStarts[LTG_TOP_RIGHT][DIAG_X] + (sprite->y - sDiagonalStarts[LTG_TOP_RIGHT][DIAG_Y]))
@@ -369,7 +827,8 @@ static void SpriteCB_Player(struct Sprite *sprite)
 
     if (JOY_HELD(DPAD_UP))
     {
-        sprite->y--;
+        if (sCounter % 2 == 0)
+            sprite->y--;
 
         if (sprite->x < sDiagonalStarts[LTG_TOP_LEFT][DIAG_X] + PIXELS_PER_DIAGONAL)
         {
