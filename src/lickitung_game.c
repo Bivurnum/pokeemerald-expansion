@@ -30,6 +30,10 @@ static const u32 gLickitungBG_Tilemap[] = INCGFX_U32("graphics/lickitung_game/BG
 static const u32 gLickitungBG_Gfx[] = INCGFX_U32("graphics/lickitung_game/BG.png", ".4bpp.smol");
 static const u16 gLickitungBG_Pal[] = INCGFX_U16("graphics/lickitung_game/BG.png", ".gbapal");
 
+static const u32 gLickitungTableBG_Tilemap[] = INCGFX_U32("graphics/lickitung_game/table_BG.bin", ".smolTM");
+static const u32 gLickitungTableBG_Gfx[] = INCGFX_U32("graphics/lickitung_game/table_BG.png", ".4bpp.smol");
+static const u16 gLickitungTableBG_Pal[] = INCGFX_U16("graphics/lickitung_game/table_BG.png", ".gbapal");
+
 static const u32 sLickitung_Gfx[] = INCGFX_U32("graphics/lickitung_game/lickitung.png", ".4bpp");
 static const u16 sLickitung_Pal[] = INCGFX_U16("graphics/lickitung_game/lickitung.png", ".gbapal");
 
@@ -140,7 +144,7 @@ static const struct BgTemplate sBgTemplates[3] =
         .mapBaseIndex = 6,
         .screenSize = 0,
         .paletteMode = 0,
-        .priority = 2,
+        .priority = 3,
         .baseTile = 0
     },
 };
@@ -389,7 +393,7 @@ static const struct OamData sOam_Lickitung =
     .matrixNum = 0,
     .size = SPRITE_SIZE(32x32),
     .tileNum = 0,
-    .priority = 1,
+    .priority = 2,
     .paletteNum = 0,
     .affineParam = 0,
 };
@@ -494,8 +498,8 @@ void CB2_InitLickitungGame(void)
         DecompressDataWithHeaderVram(gLickitungBG_Gfx, (void *)(BG_CHAR_ADDR(1)));
         DecompressDataWithHeaderVram(gLickitungBG_Tilemap, (u16*) BG_SCREEN_ADDR(6));
 
-        //DecompressDataWithHeaderVram(gPokeblockBarBG_Gfx, (void *)(BG_CHAR_ADDR(0)));
-        //DecompressDataWithHeaderVram(gPokeblockBarBG_Tilemap, (u16*) BG_SCREEN_ADDR(7));
+        DecompressDataWithHeaderVram(gLickitungTableBG_Gfx, (void *)(BG_CHAR_ADDR(0)));
+        DecompressDataWithHeaderVram(gLickitungTableBG_Tilemap, (u16*) BG_SCREEN_ADDR(7));
         gMain.state++;
         break;
     case 4:
@@ -511,7 +515,7 @@ void CB2_InitLickitungGame(void)
             // TODO: Exit gracefully
             return;
         }
-        ShowBg(0);
+        ShowBg(2);
         ShowBg(3);
         gMain.state++;
         break;
@@ -582,6 +586,37 @@ static u8 GetLickitungDirection(void)
 
     if (JOY_HELD(DPAD_RIGHT) || JOY_NEW(DPAD_RIGHT))
         direction += LTG_DIR_RIGHT;
+
+    return direction;
+}
+
+static u8 GetRandomDirection(void)
+{
+    u8 direction = LTG_DIR_UP;
+    switch (Random() % 8)
+    {
+    case 0:
+        direction = LTG_DIR_DOWN;
+        break;
+    case 1:
+        direction = LTG_DIR_LEFT;
+        break;
+    case 2:
+        direction = LTG_DIR_RIGHT;
+        break;
+    case 3:
+        direction = LTG_DIR_UP_LEFT;
+        break;
+    case 4:
+        direction = LTG_DIR_UP_RIGHT;
+        break;
+    case 5:
+        direction = LTG_DIR_DOWN_LEFT;
+        break;
+    case 6:
+        direction = LTG_DIR_DOWN_RIGHT;
+        break;
+    }
 
     return direction;
 }
@@ -745,16 +780,16 @@ enum DiagonalStarts
 // Starts closest to Y center
 static const s16 sDiagonalStarts[4][2] =
 {
-    [LTG_BOTTOM_LEFT] = { 57, 96 },
-    [LTG_TOP_LEFT] = { 57, 63 },
-    [LTG_BOTTOM_RIGHT] = { 182, 96 },
-    [LTG_TOP_RIGHT] = { 182, 63 }
+    [LTG_BOTTOM_LEFT] = { 73, 96 },
+    [LTG_TOP_LEFT] = { 73, 63 },
+    [LTG_BOTTOM_RIGHT] = { 166, 96 },
+    [LTG_TOP_RIGHT] = { 166, 63 }
 };
 
 #define AREA_TOP            40
 #define AREA_BOTTOM         119
-#define AREA_LEFT           56
-#define AREA_RIGHT          183
+#define AREA_LEFT           72
+#define AREA_RIGHT          167
 #define PIXELS_PER_DIAGONAL 23
 
 static void SpriteCB_Player(struct Sprite *sprite)
@@ -1010,7 +1045,325 @@ static void SpriteCB_Player(struct Sprite *sprite)
     }
 }
 
+#define MAX_WALKING_COUNTER 200
+
 static void SpriteCB_CPU(struct Sprite *sprite)
 {
+    if (sSpriteState == LICKING)
+    {
+        if (sprite->animEnded)
+        {
+            sSpriteState = IDLE;
+            sDirection = LTG_DIR_IDLE;
+        }
+        else
+        {
+            return;
+        }
+    }
 
+    if (sSpriteState == IDLE)
+    {
+        sDirection = GetRandomDirection();
+        TryChangePlayerSpriteAnim(sprite, sDirection);
+        sSpriteState = WALKING;
+        sCounter = 0;
+    }
+
+    if (sSpriteState == WALKING)
+    {
+        sCounter++;
+
+        if (sCounter >= MAX_WALKING_COUNTER)
+        {
+            sSpriteState = IDLE;
+            return;
+        }
+
+        if (sDirection & LTG_DIR_DOWN)
+        {
+            if (sCounter % 2 == 0)
+                sprite->y++;
+
+            if (sprite->x < sDiagonalStarts[LTG_BOTTOM_LEFT][DIAG_X] + PIXELS_PER_DIAGONAL)
+            {
+                if (sprite->y >= sDiagonalStarts[LTG_BOTTOM_LEFT][DIAG_Y] + (sprite->x - sDiagonalStarts[LTG_BOTTOM_LEFT][DIAG_X]))
+                {
+                    sprite->x++;
+                    TryStartLickAnim(sprite);
+                }
+            }
+            else if (sprite->x > sDiagonalStarts[LTG_BOTTOM_RIGHT][DIAG_X] - PIXELS_PER_DIAGONAL)
+            {
+                if (sprite->y >= sDiagonalStarts[LTG_BOTTOM_RIGHT][DIAG_Y] - (sprite->x - sDiagonalStarts[LTG_BOTTOM_RIGHT][DIAG_X]))
+                {
+                    sprite->x--;
+                    TryStartLickAnim(sprite);
+                }
+            }
+
+            if (sprite->y > AREA_BOTTOM)
+            {
+                sprite->y = AREA_BOTTOM;
+                TryStartLickAnim(sprite);
+            }
+
+            if (sprite->x < AREA_LEFT)
+            {
+                sprite->x = AREA_LEFT;
+                TryStartLickAnim(sprite);
+            }
+
+            if (sprite->x > AREA_RIGHT)
+            {
+                sprite->x = AREA_RIGHT;
+                TryStartLickAnim(sprite);
+            }
+
+            for (u32 i = 0; i < 4; i++)
+            {
+                if (i == sLickitungId)
+                    continue;
+
+                struct Sprite *sprite2;
+
+                switch (i)
+                {
+                case 0:
+                    sprite2 = &gSprites[sLTGData->lickitungSpriteId1];
+                    break;
+                case 1:
+                    sprite2 = &gSprites[sLTGData->lickitungSpriteId2];
+                    break;
+                case 2:
+                    sprite2 = &gSprites[sLTGData->lickitungSpriteId3];
+                    break;
+                case 3:
+                    sprite2 = &gSprites[sLTGData->lickitungSpriteId4];
+                    break;
+                }
+
+                if (sprite->x < sprite2->x + HITBOX_RADIUS && sprite->x > sprite2->x - HITBOX_RADIUS)
+                {
+                    if (sprite->y < sprite2->y + HITBOX_RADIUS && sprite->y > sprite2->y - HITBOX_RADIUS)
+                        sprite->y = sprite2->y - HITBOX_RADIUS;
+                }
+            }
+        }
+
+        if (sDirection & LTG_DIR_LEFT)
+        {
+            if (sCounter % 2 == 0)
+                sprite->x--;
+
+            if (sprite->y < sDiagonalStarts[LTG_TOP_LEFT][DIAG_Y])
+            {
+                if (sprite->x <= sDiagonalStarts[LTG_TOP_LEFT][DIAG_X] - (sprite->y - sDiagonalStarts[LTG_TOP_LEFT][DIAG_Y]))
+                {
+                    sprite->y++;
+                    TryStartLickAnim(sprite);
+                }
+            }
+            else if (sprite->y > sDiagonalStarts[LTG_BOTTOM_LEFT][DIAG_Y])
+            {
+                if (sprite->x <= sDiagonalStarts[LTG_BOTTOM_LEFT][DIAG_X] + (sprite->y - sDiagonalStarts[LTG_BOTTOM_LEFT][DIAG_Y]))
+                {
+                    sprite->y--;
+                    TryStartLickAnim(sprite);
+                }
+            }
+
+            if (sprite->x < AREA_LEFT)
+            {
+                sprite->x = AREA_LEFT;
+                TryStartLickAnim(sprite);
+            }
+
+            if (sprite->y > AREA_BOTTOM)
+            {
+                sprite->y = AREA_BOTTOM;
+                TryStartLickAnim(sprite);
+            }
+
+            if (sprite->y < AREA_TOP)
+            {
+                sprite->y = AREA_TOP;
+                TryStartLickAnim(sprite);
+            }
+
+            for (u32 i = 0; i < 4; i++)
+            {
+                if (i == sLickitungId)
+                    continue;
+
+                struct Sprite *sprite2;
+
+                switch (i)
+                {
+                case 0:
+                    sprite2 = &gSprites[sLTGData->lickitungSpriteId1];
+                    break;
+                case 1:
+                    sprite2 = &gSprites[sLTGData->lickitungSpriteId2];
+                    break;
+                case 2:
+                    sprite2 = &gSprites[sLTGData->lickitungSpriteId3];
+                    break;
+                case 3:
+                    sprite2 = &gSprites[sLTGData->lickitungSpriteId4];
+                    break;
+                }
+
+                if (sprite->x < sprite2->x + HITBOX_RADIUS && sprite->x > sprite2->x - HITBOX_RADIUS)
+                {
+                    if (sprite->y < sprite2->y + HITBOX_RADIUS && sprite->y > sprite2->y - HITBOX_RADIUS)
+                        sprite->x = sprite2->x + HITBOX_RADIUS;
+                }
+            }
+        }
+
+        if (sDirection & LTG_DIR_RIGHT)
+        {
+            if (sCounter % 2 == 0)
+                sprite->x++;
+
+            if (sprite->y < sDiagonalStarts[LTG_TOP_RIGHT][DIAG_Y])
+            {
+                if (sprite->x >= sDiagonalStarts[LTG_TOP_RIGHT][DIAG_X] + (sprite->y - sDiagonalStarts[LTG_TOP_RIGHT][DIAG_Y]))
+                {
+                    sprite->y++;
+                    TryStartLickAnim(sprite);
+                }
+            }
+            else if (sprite->y > sDiagonalStarts[LTG_BOTTOM_RIGHT][DIAG_Y])
+            {
+                if (sprite->x >= sDiagonalStarts[LTG_BOTTOM_RIGHT][DIAG_X] - (sprite->y - sDiagonalStarts[LTG_BOTTOM_RIGHT][DIAG_Y]))
+                {
+                    sprite->y--;
+                    TryStartLickAnim(sprite);
+                }
+            }
+
+            if (sprite->x > AREA_RIGHT)
+            {
+                sprite->x = AREA_RIGHT;
+                TryStartLickAnim(sprite);
+            }
+
+            if (sprite->y > AREA_BOTTOM)
+            {
+                sprite->y = AREA_BOTTOM;
+                TryStartLickAnim(sprite);
+            }
+
+            if (sprite->y < AREA_TOP)
+            {
+                sprite->y = AREA_TOP;
+                TryStartLickAnim(sprite);
+            }
+        }
+
+            for (u32 i = 0; i < 4; i++)
+            {
+                if (i == sLickitungId)
+                    continue;
+
+                struct Sprite *sprite2;
+
+                switch (i)
+                {
+                case 0:
+                    sprite2 = &gSprites[sLTGData->lickitungSpriteId1];
+                    break;
+                case 1:
+                    sprite2 = &gSprites[sLTGData->lickitungSpriteId2];
+                    break;
+                case 2:
+                    sprite2 = &gSprites[sLTGData->lickitungSpriteId3];
+                    break;
+                case 3:
+                    sprite2 = &gSprites[sLTGData->lickitungSpriteId4];
+                    break;
+                }
+
+                if (sprite->x < sprite2->x + HITBOX_RADIUS && sprite->x > sprite2->x - HITBOX_RADIUS)
+                {
+                    if (sprite->y < sprite2->y + HITBOX_RADIUS && sprite->y > sprite2->y - HITBOX_RADIUS)
+                        sprite->x = sprite2->x - HITBOX_RADIUS;
+                }
+            }
+
+        if (sDirection & LTG_DIR_UP)
+        {
+            if (sCounter % 2 == 0)
+                sprite->y--;
+
+            if (sprite->x < sDiagonalStarts[LTG_TOP_LEFT][DIAG_X] + PIXELS_PER_DIAGONAL)
+            {
+                if (sprite->y <= sDiagonalStarts[LTG_TOP_LEFT][DIAG_Y] - (sprite->x - sDiagonalStarts[LTG_TOP_LEFT][DIAG_X]))
+                {
+                    sprite->x++;
+                    TryStartLickAnim(sprite);
+                }
+            }
+            else if (sprite->x > sDiagonalStarts[LTG_TOP_RIGHT][DIAG_X] - PIXELS_PER_DIAGONAL)
+            {
+                if (sprite->y <= sDiagonalStarts[LTG_TOP_RIGHT][DIAG_Y] + (sprite->x - sDiagonalStarts[LTG_TOP_RIGHT][DIAG_X]))
+                {
+                    sprite->x--;
+                    TryStartLickAnim(sprite);
+                }
+            }
+
+            if (sprite->y < AREA_TOP)
+            {
+                sprite->y = AREA_TOP;
+                TryStartLickAnim(sprite);
+            }
+
+            if (sprite->x < AREA_LEFT)
+            {
+                sprite->x = AREA_LEFT;
+                TryStartLickAnim(sprite);
+            }
+
+            if (sprite->x > AREA_RIGHT)
+            {
+                sprite->x = AREA_RIGHT;
+                TryStartLickAnim(sprite);
+            }
+
+            for (u32 i = 0; i < 4; i++)
+            {
+                if (i == sLickitungId)
+                    continue;
+
+                struct Sprite *sprite2;
+
+                switch (i)
+                {
+                case 0:
+                    sprite2 = &gSprites[sLTGData->lickitungSpriteId1];
+                    break;
+                case 1:
+                    sprite2 = &gSprites[sLTGData->lickitungSpriteId2];
+                    break;
+                case 2:
+                    sprite2 = &gSprites[sLTGData->lickitungSpriteId3];
+                    break;
+                case 3:
+                    sprite2 = &gSprites[sLTGData->lickitungSpriteId4];
+                    break;
+                }
+
+                if (sprite->x < sprite2->x + HITBOX_RADIUS && sprite->x > sprite2->x - HITBOX_RADIUS)
+                {
+                    if (sprite->y < sprite2->y + HITBOX_RADIUS && sprite->y > sprite2->y - HITBOX_RADIUS)
+                    {
+                        sprite->y = sprite2->y + HITBOX_RADIUS;
+                    }
+                }
+            }
+        }
+    }
 }
