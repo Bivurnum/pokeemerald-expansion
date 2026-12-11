@@ -25,6 +25,7 @@ static void Task_LTGFadeIn(u8 taskId);
 static void Task_LTGMain(u8 taskId);
 static void SpriteCB_Player(struct Sprite *sprite);
 static void SpriteCB_CPU(struct Sprite *sprite);
+static void SpriteCB_Plate(struct Sprite *sprite);
 
 static const u32 gLickitungBG_Tilemap[] = INCGFX_U32("graphics/lickitung_game/BG.bin", ".smolTM");
 static const u32 gLickitungBG_Gfx[] = INCGFX_U32("graphics/lickitung_game/BG.png", ".4bpp.smol");
@@ -36,6 +37,9 @@ static const u16 gLickitungTableBG_Pal[] = INCGFX_U16("graphics/lickitung_game/t
 
 static const u32 sLickitung_Gfx[] = INCGFX_U32("graphics/lickitung_game/lickitung.png", ".4bpp");
 static const u16 sLickitung_Pal[] = INCGFX_U16("graphics/lickitung_game/lickitung.png", ".gbapal");
+
+static const u32 sPlate_Gfx[] = INCGFX_U32("graphics/lickitung_game/plate.png", ".4bpp");
+static const u16 sPlate_Pal[] = INCGFX_U16("graphics/lickitung_game/plate.png", ".gbapal");
 
 struct LTGData
 {
@@ -49,10 +53,11 @@ EWRAM_DATA struct LTGData * sLTGData = NULL;
 
 #define LTG_FRAME(ptr, frame, width, height) {.data = (u8 *)ptr + (width * height * frame * 64)/2, .size = (width * height * 64)/2}
 
-#define TAG_LTG_P1  0x2000
-#define TAG_LTG_P2  0x2001
+#define TAG_LTG_P1      0x2000
+#define TAG_LTG_P2      0x2001
+#define TAG_LTG_PLATE   0x2004
 
-#define HITBOX_RADIUS   10
+#define HITBOX_RADIUS   12
 
 // Player movement directions
 #define LTG_DIR_IDLE         0
@@ -169,6 +174,11 @@ static const struct SpriteFrameImage sPicTable_Lickitung[] =
     LTG_FRAME(sLickitung_Gfx, 15, 4, 4),
     LTG_FRAME(sLickitung_Gfx, 16, 4, 4),
     LTG_FRAME(sLickitung_Gfx, 17, 4, 4),
+};
+
+static const struct SpriteFrameImage sPicTable_Plate[] =
+{
+    LTG_FRAME(sPlate_Gfx, 0, 4, 4),
 };
 
 static const union AnimCmd sAnim_Normal[] =
@@ -381,6 +391,11 @@ static const union AnimCmd * const sAnims_Lickitung[] =
     [LICK_UP_RIGHT] = sAnim_PlayerLickUpRight,
 };
 
+static const union AnimCmd * const sAnims_Plate[] =
+{
+    sAnim_Normal,
+};
+
 static const struct OamData sOam_Lickitung =
 {
     .y = DISPLAY_HEIGHT,
@@ -394,6 +409,23 @@ static const struct OamData sOam_Lickitung =
     .size = SPRITE_SIZE(32x32),
     .tileNum = 0,
     .priority = 2,
+    .paletteNum = 0,
+    .affineParam = 0,
+};
+
+static const struct OamData sOam_Plate =
+{
+    .y = DISPLAY_HEIGHT,
+    .affineMode = ST_OAM_AFFINE_OFF,
+    .objMode = ST_OAM_OBJ_NORMAL,
+    .mosaic = FALSE,
+    .bpp = ST_OAM_4BPP,
+    .shape = SPRITE_SHAPE(32x32),
+    .x = 0,
+    .matrixNum = 0,
+    .size = SPRITE_SIZE(32x32),
+    .tileNum = 0,
+    .priority = 1,
     .paletteNum = 0,
     .affineParam = 0,
 };
@@ -420,6 +452,17 @@ static const struct SpriteTemplate sSpriteTemplate_Lickitung2 =
     .callback = SpriteCB_CPU
 };
 
+static const struct SpriteTemplate sSpriteTemplate_Plate =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_LTG_PLATE,
+    .oam = &sOam_Plate,
+    .anims = sAnims_Plate,
+    .images = sPicTable_Plate,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCB_Plate
+};
+
 static const struct SpritePalette sSpritePalettes_LTG[] =
 {
     {
@@ -429,6 +472,10 @@ static const struct SpritePalette sSpritePalettes_LTG[] =
     {
         .data = sLickitung_Pal,
         .tag = TAG_LTG_P2
+    },
+    {
+        .data = sPlate_Pal,
+        .tag = TAG_LTG_PLATE
     },
     {NULL},
 };
@@ -538,6 +585,24 @@ void CB2_InitLickitungGame(void)
     }
 }
 
+#define NUM_PLATES  12
+
+static const s16 sPlateCoords[NUM_PLATES][2] =
+{
+    [0] = { 120,  18 },
+    [1] = {  84,  18 },
+    [2] = {  58,  44 },
+    [3] = {  44,  76 },
+    [4] = {  58, 108 },
+    [5] = {  84, 134 },
+    [6] = { 120, 134 },
+    [7] = { 156, 134 },
+    [8] = { 182, 108 },
+    [9] = { 196,  76 },
+    [10]= { 182,  44 },
+    [11]= { 156,  18 }
+};
+
 static void CreateGameSprites(void)
 {
     struct Sprite* sprite;
@@ -557,6 +622,11 @@ static void CreateGameSprites(void)
     sLTGData->lickitungSpriteId4 = CreateSprite(&sSpriteTemplate_Lickitung2, 150, 100, 1);
     sprite = &gSprites[sLTGData->lickitungSpriteId4];
     sLickitungId = 3;
+
+    for (u32 i = 0; i < NUM_PLATES; i++)
+    {
+        sprite = &gSprites[CreateSprite(&sSpriteTemplate_Plate, sPlateCoords[i][0], sPlateCoords[i][1], 2)];
+    }
 }
 
 static void Task_LTGFadeIn(u8 taskId)
@@ -786,7 +856,7 @@ static const s16 sDiagonalStarts[4][2] =
     [LTG_TOP_RIGHT] = { 166, 63 }
 };
 
-#define AREA_TOP            40
+#define AREA_TOP            42
 #define AREA_BOTTOM         119
 #define AREA_LEFT           72
 #define AREA_RIGHT          167
@@ -1366,4 +1436,9 @@ static void SpriteCB_CPU(struct Sprite *sprite)
             }
         }
     }
+}
+
+static void SpriteCB_Plate(struct Sprite *sprite)
+{
+
 }
