@@ -108,6 +108,7 @@ enum PlayerAnims {
 #define sDirection      sprite->data[1]
 #define sCounter        sprite->data[2]
 #define sLickitungId    sprite->data[3]
+#define sPlateId        sprite->data[3]
 
 static const struct WindowTemplate sWindowTemplates[] =
 {
@@ -587,20 +588,20 @@ void CB2_InitLickitungGame(void)
 
 #define NUM_PLATES  12
 
-static const s16 sPlateCoords[NUM_PLATES][2] =
+static const s16 sPlateCoords[NUM_PLATES][3] =
 {
-    [0] = { 120,  18 },
-    [1] = {  84,  18 },
-    [2] = {  58,  44 },
-    [3] = {  44,  76 },
-    [4] = {  58, 108 },
-    [5] = {  84, 134 },
-    [6] = { 120, 134 },
-    [7] = { 156, 134 },
-    [8] = { 182, 108 },
-    [9] = { 196,  76 },
-    [10]= { 182,  44 },
-    [11]= { 156,  18 }
+    [0] = { 120,  18, LTG_DIR_LEFT },
+    [1] = {  84,  18, LTG_DIR_DOWN_LEFT },
+    [2] = {  58,  44, LTG_DIR_DOWN_LEFT },
+    [3] = {  44,  76, LTG_DIR_DOWN },
+    [4] = {  58, 108, LTG_DIR_DOWN_RIGHT },
+    [5] = {  84, 134, LTG_DIR_RIGHT },
+    [6] = { 120, 134, LTG_DIR_RIGHT },
+    [7] = { 156, 134, LTG_DIR_UP_RIGHT },
+    [8] = { 182, 108, LTG_DIR_UP_RIGHT },
+    [9] = { 196,  76, LTG_DIR_UP },
+    [10]= { 182,  44, LTG_DIR_UP_LEFT },
+    [11]= { 156,  18, LTG_DIR_LEFT }
 };
 
 static void CreateGameSprites(void)
@@ -626,6 +627,8 @@ static void CreateGameSprites(void)
     for (u32 i = 0; i < NUM_PLATES; i++)
     {
         sprite = &gSprites[CreateSprite(&sSpriteTemplate_Plate, sPlateCoords[i][0], sPlateCoords[i][1], 2)];
+        sPlateId = i;
+        sDirection = sPlateCoords[i][2];
     }
 }
 
@@ -1438,7 +1441,84 @@ static void SpriteCB_CPU(struct Sprite *sprite)
     }
 }
 
+#define STRAIGHT_INTERVAL   4
+#define DIAGONAL_INTERVAL   6
+
 static void SpriteCB_Plate(struct Sprite *sprite)
 {
+    switch (sDirection)
+    {
+    case LTG_DIR_UP:
+        if (sCounter % STRAIGHT_INTERVAL == 0)
+            sprite->y--;
 
+        if (sprite->y == 58)
+            sDirection = LTG_DIR_UP_LEFT;
+        break;
+    case LTG_DIR_DOWN:
+        if (sCounter % STRAIGHT_INTERVAL == 0)
+            sprite->y++;
+
+        if (sprite->y == 94)
+            sDirection = LTG_DIR_DOWN_RIGHT;
+        break;
+    case LTG_DIR_LEFT:
+        if (sCounter % STRAIGHT_INTERVAL == 0)
+            sprite->x--;
+
+        if (sprite->x == 84)
+            sDirection = LTG_DIR_DOWN_LEFT;
+        break;
+    case LTG_DIR_RIGHT:
+        if (sCounter % STRAIGHT_INTERVAL == 0)
+            sprite->x++;
+
+        if (sprite->x == 156)
+            sDirection = LTG_DIR_UP_RIGHT;
+        break;
+    case LTG_DIR_DOWN_LEFT:
+        if (sCounter % DIAGONAL_INTERVAL == 0)
+        {
+            sprite->y++;
+            sprite->x--;
+        }
+
+        if (sprite->x == 44)
+            sDirection = LTG_DIR_DOWN;
+        break;
+    case LTG_DIR_DOWN_RIGHT:
+        if (sCounter % DIAGONAL_INTERVAL == 0)
+        {
+            sprite->y++;
+            sprite->x++;
+        }
+
+        if (sprite->y == 134)
+            sDirection = LTG_DIR_RIGHT;
+        break;
+    case LTG_DIR_UP_LEFT:
+        if (sCounter % DIAGONAL_INTERVAL == 0)
+        {
+            sprite->y--;
+            sprite->x--;
+        }
+
+        if (sprite->y == 18)
+            sDirection = LTG_DIR_LEFT;
+        break;
+    case LTG_DIR_UP_RIGHT:
+        if (sCounter % DIAGONAL_INTERVAL == 0)
+        {
+            sprite->y--;
+            sprite->x++;
+        }
+
+        if (sprite->x == 196)
+            sDirection = LTG_DIR_UP;
+        break;
+    }
+    sCounter++;
+
+    if (sCounter >= 100)
+        sCounter = 0;
 }
