@@ -26,6 +26,7 @@ static void Task_LTGMain(u8 taskId);
 static void SpriteCB_Player(struct Sprite *sprite);
 static void SpriteCB_CPU(struct Sprite *sprite);
 static void SpriteCB_Plate(struct Sprite *sprite);
+static void SpriteCB_Sushi(struct Sprite *sprite);
 
 static const u32 gLickitungBG_Tilemap[] = INCGFX_U32("graphics/lickitung_game/BG.bin", ".smolTM");
 static const u32 gLickitungBG_Gfx[] = INCGFX_U32("graphics/lickitung_game/BG.png", ".4bpp.smol");
@@ -39,7 +40,20 @@ static const u32 sLickitung_Gfx[] = INCGFX_U32("graphics/lickitung_game/lickitun
 static const u16 sLickitung_Pal[] = INCGFX_U16("graphics/lickitung_game/lickitung.png", ".gbapal");
 
 static const u32 sPlate_Gfx[] = INCGFX_U32("graphics/lickitung_game/plate.png", ".4bpp");
-static const u16 sPlate_Pal[] = INCGFX_U16("graphics/lickitung_game/plate.png", ".gbapal");
+
+static const u32 sSushi1_Gfx[] = INCGFX_U32("graphics/lickitung_game/sushi1.png", ".4bpp");
+static const u32 sSushi2_Gfx[] = INCGFX_U32("graphics/lickitung_game/sushi2.png", ".4bpp");
+static const u32 sSushi3_Gfx[] = INCGFX_U32("graphics/lickitung_game/sushi3.png", ".4bpp");
+static const u32 sSushi4_Gfx[] = INCGFX_U32("graphics/lickitung_game/sushi4.png", ".4bpp");
+static const u32 sSushi5_Gfx[] = INCGFX_U32("graphics/lickitung_game/sushi5.png", ".4bpp");
+static const u32 sSushi6_Gfx[] = INCGFX_U32("graphics/lickitung_game/sushi6.png", ".4bpp");
+static const u32 sSushi7_Gfx[] = INCGFX_U32("graphics/lickitung_game/sushi7.png", ".4bpp");
+static const u32 sSushi8_Gfx[] = INCGFX_U32("graphics/lickitung_game/sushi8.png", ".4bpp");
+
+static const u16 sSushi_1_3_Pal[] = INCGFX_U16("graphics/lickitung_game/sushi1.png", ".gbapal");
+static const u16 sSushi_2_4_Pal[] = INCGFX_U16("graphics/lickitung_game/sushi2.png", ".gbapal");
+static const u16 sSushi_5_8_Pal[] = INCGFX_U16("graphics/lickitung_game/sushi5.png", ".gbapal");
+static const u16 sSushi_6_7_Pal[] = INCGFX_U16("graphics/lickitung_game/sushi6.png", ".gbapal");
 
 struct LTGData
 {
@@ -55,7 +69,13 @@ EWRAM_DATA struct LTGData * sLTGData = NULL;
 
 #define TAG_LTG_P1      0x2000
 #define TAG_LTG_P2      0x2001
-#define TAG_LTG_PLATE   0x2004
+#define TAG_LTG_P3      0x2002
+#define TAG_LTG_P4      0x2003
+#define TAG_LTG_ICON    0x2004
+#define TAG_LTG_SUSHI1  0x2005
+#define TAG_LTG_SUSHI2  0x2006
+#define TAG_LTG_SUSHI3  0x2007
+#define TAG_LTG_SUSHI4  0x2008
 
 #define HITBOX_RADIUS   12
 
@@ -109,6 +129,8 @@ enum PlayerAnims {
 #define sCounter        sprite->data[2]
 #define sLickitungId    sprite->data[3]
 #define sPlateId        sprite->data[3]
+#define sSushiPlateId   sprite->data[3]
+#define sPlateSushiId   sprite->data[4]
 
 static const struct WindowTemplate sWindowTemplates[] =
 {
@@ -180,6 +202,46 @@ static const struct SpriteFrameImage sPicTable_Lickitung[] =
 static const struct SpriteFrameImage sPicTable_Plate[] =
 {
     LTG_FRAME(sPlate_Gfx, 0, 4, 4),
+};
+
+static const struct SpriteFrameImage sPicTable_Sushi1[] =
+{
+    LTG_FRAME(sSushi1_Gfx, 0, 4, 4),
+};
+
+static const struct SpriteFrameImage sPicTable_Sushi2[] =
+{
+    LTG_FRAME(sSushi2_Gfx, 0, 4, 4),
+};
+
+static const struct SpriteFrameImage sPicTable_Sushi3[] =
+{
+    LTG_FRAME(sSushi3_Gfx, 0, 4, 4),
+};
+
+static const struct SpriteFrameImage sPicTable_Sushi4[] =
+{
+    LTG_FRAME(sSushi4_Gfx, 0, 4, 4),
+};
+
+static const struct SpriteFrameImage sPicTable_Sushi5[] =
+{
+    LTG_FRAME(sSushi5_Gfx, 0, 4, 4),
+};
+
+static const struct SpriteFrameImage sPicTable_Sushi6[] =
+{
+    LTG_FRAME(sSushi6_Gfx, 0, 4, 4),
+};
+
+static const struct SpriteFrameImage sPicTable_Sushi7[] =
+{
+    LTG_FRAME(sSushi7_Gfx, 0, 4, 4),
+};
+
+static const struct SpriteFrameImage sPicTable_Sushi8[] =
+{
+    LTG_FRAME(sSushi8_Gfx, 0, 4, 4),
 };
 
 static const union AnimCmd sAnim_Normal[] =
@@ -397,6 +459,11 @@ static const union AnimCmd * const sAnims_Plate[] =
     sAnim_Normal,
 };
 
+static const union AnimCmd * const sAnims_Sushi[] =
+{
+    sAnim_Normal,
+};
+
 static const struct OamData sOam_Lickitung =
 {
     .y = DISPLAY_HEIGHT,
@@ -431,6 +498,23 @@ static const struct OamData sOam_Plate =
     .affineParam = 0,
 };
 
+static const struct OamData sOam_Sushi =
+{
+    .y = DISPLAY_HEIGHT,
+    .affineMode = ST_OAM_AFFINE_OFF,
+    .objMode = ST_OAM_OBJ_NORMAL,
+    .mosaic = FALSE,
+    .bpp = ST_OAM_4BPP,
+    .shape = SPRITE_SHAPE(32x32),
+    .x = 0,
+    .matrixNum = 0,
+    .size = SPRITE_SIZE(32x32),
+    .tileNum = 0,
+    .priority = 0,
+    .paletteNum = 0,
+    .affineParam = 0,
+};
+
 static const struct SpriteTemplate sSpriteTemplate_Lickitung1 =
 {
     .tileTag = TAG_NONE,
@@ -456,12 +540,100 @@ static const struct SpriteTemplate sSpriteTemplate_Lickitung2 =
 static const struct SpriteTemplate sSpriteTemplate_Plate =
 {
     .tileTag = TAG_NONE,
-    .paletteTag = TAG_LTG_PLATE,
+    .paletteTag = TAG_LTG_SUSHI4,
     .oam = &sOam_Plate,
     .anims = sAnims_Plate,
     .images = sPicTable_Plate,
     .affineAnims = gDummySpriteAffineAnimTable,
     .callback = SpriteCB_Plate
+};
+
+static const struct SpriteTemplate sSpriteTemplate_Sushi1 =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_LTG_SUSHI1,
+    .oam = &sOam_Sushi,
+    .anims = sAnims_Sushi,
+    .images = sPicTable_Sushi1,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCB_Sushi
+};
+
+static const struct SpriteTemplate sSpriteTemplate_Sushi2 =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_LTG_SUSHI2,
+    .oam = &sOam_Sushi,
+    .anims = sAnims_Sushi,
+    .images = sPicTable_Sushi2,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCB_Sushi
+};
+
+static const struct SpriteTemplate sSpriteTemplate_Sushi3 =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_LTG_SUSHI1,
+    .oam = &sOam_Sushi,
+    .anims = sAnims_Sushi,
+    .images = sPicTable_Sushi3,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCB_Sushi
+};
+
+static const struct SpriteTemplate sSpriteTemplate_Sushi4 =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_LTG_SUSHI2,
+    .oam = &sOam_Sushi,
+    .anims = sAnims_Sushi,
+    .images = sPicTable_Sushi4,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCB_Sushi
+};
+
+static const struct SpriteTemplate sSpriteTemplate_Sushi5 =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_LTG_SUSHI3,
+    .oam = &sOam_Sushi,
+    .anims = sAnims_Sushi,
+    .images = sPicTable_Sushi5,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCB_Sushi
+};
+
+static const struct SpriteTemplate sSpriteTemplate_Sushi6 =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_LTG_SUSHI4,
+    .oam = &sOam_Sushi,
+    .anims = sAnims_Sushi,
+    .images = sPicTable_Sushi6,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCB_Sushi
+};
+
+static const struct SpriteTemplate sSpriteTemplate_Sushi7 =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_LTG_SUSHI4,
+    .oam = &sOam_Sushi,
+    .anims = sAnims_Sushi,
+    .images = sPicTable_Sushi7,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCB_Sushi
+};
+
+static const struct SpriteTemplate sSpriteTemplate_Sushi8 =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_LTG_SUSHI3,
+    .oam = &sOam_Sushi,
+    .anims = sAnims_Sushi,
+    .images = sPicTable_Sushi8,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCB_Sushi
 };
 
 static const struct SpritePalette sSpritePalettes_LTG[] =
@@ -475,8 +647,28 @@ static const struct SpritePalette sSpritePalettes_LTG[] =
         .tag = TAG_LTG_P2
     },
     {
-        .data = sPlate_Pal,
-        .tag = TAG_LTG_PLATE
+        .data = sLickitung_Pal,
+        .tag = TAG_LTG_P3
+    },
+    {
+        .data = sLickitung_Pal,
+        .tag = TAG_LTG_P4
+    },
+    {
+        .data = sSushi_1_3_Pal,
+        .tag = TAG_LTG_SUSHI1
+    },
+    {
+        .data = sSushi_2_4_Pal,
+        .tag = TAG_LTG_SUSHI2
+    },
+    {
+        .data = sSushi_5_8_Pal,
+        .tag = TAG_LTG_SUSHI3
+    },
+    {
+        .data = sSushi_6_7_Pal,
+        .tag = TAG_LTG_SUSHI4
     },
     {NULL},
 };
@@ -607,6 +799,9 @@ static const s16 sPlateCoords[NUM_PLATES][3] =
 static void CreateGameSprites(void)
 {
     struct Sprite* sprite;
+    static const struct SpriteTemplate* sushiTemplate;
+    u32 spriteId;
+    u32 sushiSpriteId;
 
     sLTGData->lickitungSpriteId1 = CreateSprite(&sSpriteTemplate_Lickitung1, 90, 100, 1);
     sprite = &gSprites[sLTGData->lickitungSpriteId1];
@@ -626,9 +821,43 @@ static void CreateGameSprites(void)
 
     for (u32 i = 0; i < NUM_PLATES; i++)
     {
-        sprite = &gSprites[CreateSprite(&sSpriteTemplate_Plate, sPlateCoords[i][0], sPlateCoords[i][1], 2)];
+        spriteId = CreateSprite(&sSpriteTemplate_Plate, sPlateCoords[i][0], sPlateCoords[i][1], 2);
+        sprite = &gSprites[spriteId];
         sPlateId = i;
         sDirection = sPlateCoords[i][2];
+
+        switch(Random() % 8)
+        {
+        case 0:
+            sushiTemplate = &sSpriteTemplate_Sushi1;
+            break;
+        case 1:
+            sushiTemplate = &sSpriteTemplate_Sushi2;
+            break;
+        case 2:
+            sushiTemplate = &sSpriteTemplate_Sushi3;
+            break;
+        case 3:
+            sushiTemplate = &sSpriteTemplate_Sushi4;
+            break;
+        case 4:
+            sushiTemplate = &sSpriteTemplate_Sushi5;
+            break;
+        case 5:
+            sushiTemplate = &sSpriteTemplate_Sushi6;
+            break;
+        case 6:
+            sushiTemplate = &sSpriteTemplate_Sushi7;
+            break;
+        case 7:
+            sushiTemplate = &sSpriteTemplate_Sushi8;
+            break;
+        }
+
+        sushiSpriteId = CreateSprite(sushiTemplate, sprite->x, sprite->y, 1);
+        sPlateSushiId = sushiSpriteId;
+        sprite = &gSprites[sushiSpriteId];
+        sSushiPlateId = spriteId;
     }
 }
 
@@ -1521,4 +1750,10 @@ static void SpriteCB_Plate(struct Sprite *sprite)
 
     if (sCounter >= 100)
         sCounter = 0;
+}
+
+static void SpriteCB_Sushi(struct Sprite *sprite)
+{
+    sprite->x = gSprites[sSushiPlateId].x;
+    sprite->y = gSprites[sSushiPlateId].y;
 }
