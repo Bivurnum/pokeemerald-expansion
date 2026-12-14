@@ -28,6 +28,7 @@ static void SpriteCB_CPU(struct Sprite *sprite);
 static void SpriteCB_Plate(struct Sprite *sprite);
 static void SpriteCB_Sushi(struct Sprite *sprite);
 static void SpriteCB_Indicator(struct Sprite *sprite);
+static void SpriteCB_Tongue(struct Sprite *sprite);
 
 static const u32 gLickitungBG_Tilemap[] = INCGFX_U32("graphics/lickitung_game/BG.bin", ".smolTM");
 static const u32 gLickitungBG_Gfx[] = INCGFX_U32("graphics/lickitung_game/BG.png", ".4bpp.smol");
@@ -61,6 +62,9 @@ static const u32 sCP2_Gfx[] = INCGFX_U32("graphics/lickitung_game/cp2.png", ".4b
 static const u32 sCP3_Gfx[] = INCGFX_U32("graphics/lickitung_game/cp3.png", ".4bpp");
 static const u16 sIndicators_Pal[] = INCGFX_U16("graphics/lickitung_game/1p.png", ".gbapal");
 
+static const u32 sTongue_Gfx[] = INCGFX_U32("graphics/lickitung_game/tongue.png", ".4bpp");
+static const u16 sTongue_Pal[] = INCGFX_U16("graphics/lickitung_game/tongue.png", ".gbapal");
+
 struct LTGData
 {
     u8 lickitungSpriteId1;
@@ -83,6 +87,7 @@ EWRAM_DATA struct LTGData * sLTGData = NULL;
 #define TAG_LTG_SUSHI3      0x2007
 #define TAG_LTG_SUSHI4      0x2008
 #define TAG_LTG_INDICATORS  0x2009
+#define TAG_LTG_TONGUE      0x200A
 
 #define HITBOX_RADIUS   12
 
@@ -205,6 +210,20 @@ static const struct SpriteFrameImage sPicTable_Lickitung[] =
     LTG_FRAME(sLickitung_Gfx, 15, 4, 4),
     LTG_FRAME(sLickitung_Gfx, 16, 4, 4),
     LTG_FRAME(sLickitung_Gfx, 17, 4, 4),
+};
+
+static const struct SpriteFrameImage sPicTable_Tongue[] =
+{
+    LTG_FRAME(sTongue_Gfx, 0, 4, 4),
+    LTG_FRAME(sTongue_Gfx, 1, 4, 4),
+    LTG_FRAME(sTongue_Gfx, 2, 4, 4),
+    LTG_FRAME(sTongue_Gfx, 3, 4, 4),
+    LTG_FRAME(sTongue_Gfx, 4, 4, 4),
+    LTG_FRAME(sTongue_Gfx, 5, 4, 4),
+    LTG_FRAME(sTongue_Gfx, 6, 4, 4),
+    LTG_FRAME(sTongue_Gfx, 7, 4, 4),
+    LTG_FRAME(sTongue_Gfx, 8, 4, 4),
+    LTG_FRAME(sTongue_Gfx, 9, 4, 4),
 };
 
 static const struct SpriteFrameImage sPicTable_Plate[] =
@@ -482,6 +501,82 @@ static const union AnimCmd * const sAnims_Lickitung[] =
     [LICK_UP_RIGHT] = sAnim_PlayerLickUpRight,
 };
 
+static const union AnimCmd sAnim_TongueUp[] =
+{
+    ANIMCMD_FRAME(.imageValue = 2, .duration = 10),
+    ANIMCMD_FRAME(.imageValue = 3, .duration = 30),
+    ANIMCMD_FRAME(.imageValue = 2, .duration = 10),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_TongueDown[] =
+{
+    ANIMCMD_FRAME(.imageValue = 0, .duration = 10),
+    ANIMCMD_FRAME(.imageValue = 1, .duration = 30),
+    ANIMCMD_FRAME(.imageValue = 0, .duration = 10),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_TongueLeft[] =
+{
+    ANIMCMD_FRAME(.imageValue = 4, .duration = 10),
+    ANIMCMD_FRAME(.imageValue = 5, .duration = 30),
+    ANIMCMD_FRAME(.imageValue = 4, .duration = 10),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_TongueRight[] =
+{
+    ANIMCMD_FRAME(.imageValue = 4, .duration = 10, .hFlip = TRUE),
+    ANIMCMD_FRAME(.imageValue = 5, .duration = 30, .hFlip = TRUE),
+    ANIMCMD_FRAME(.imageValue = 4, .duration = 10, .hFlip = TRUE),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_TongueUpLeft[] =
+{
+    ANIMCMD_FRAME(.imageValue = 8, .duration = 10),
+    ANIMCMD_FRAME(.imageValue = 9, .duration = 30),
+    ANIMCMD_FRAME(.imageValue = 8, .duration = 10),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_TongueUpRight[] =
+{
+    ANIMCMD_FRAME(.imageValue = 8, .duration = 10, .hFlip = TRUE),
+    ANIMCMD_FRAME(.imageValue = 9, .duration = 30, .hFlip = TRUE),
+    ANIMCMD_FRAME(.imageValue = 8, .duration = 10, .hFlip = TRUE),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_TongueDownLeft[] =
+{
+    ANIMCMD_FRAME(.imageValue = 6, .duration = 10),
+    ANIMCMD_FRAME(.imageValue = 7, .duration = 30),
+    ANIMCMD_FRAME(.imageValue = 6, .duration = 10),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_TongueDownRight[] =
+{
+    ANIMCMD_FRAME(.imageValue = 6, .duration = 10, .hFlip = TRUE),
+    ANIMCMD_FRAME(.imageValue = 7, .duration = 30, .hFlip = TRUE),
+    ANIMCMD_FRAME(.imageValue = 6, .duration = 10, .hFlip = TRUE),
+    ANIMCMD_END
+};
+
+static const union AnimCmd * const sAnims_Tongue[] =
+{
+    sAnim_TongueUp,
+    sAnim_TongueDown,
+    sAnim_TongueLeft,
+    sAnim_TongueRight,
+    sAnim_TongueDownLeft,
+    sAnim_TongueDownRight,
+    sAnim_TongueUpLeft,
+    sAnim_TongueUpRight,
+};
+
 static const union AnimCmd * const sAnims_Plate[] =
 {
     sAnim_Normal,
@@ -510,6 +605,23 @@ static const struct OamData sOam_Lickitung =
     .size = SPRITE_SIZE(32x32),
     .tileNum = 0,
     .priority = 3,
+    .paletteNum = 0,
+    .affineParam = 0,
+};
+
+static const struct OamData sOam_Tongue =
+{
+    .y = DISPLAY_HEIGHT,
+    .affineMode = ST_OAM_AFFINE_OFF,
+    .objMode = ST_OAM_OBJ_NORMAL,
+    .mosaic = FALSE,
+    .bpp = ST_OAM_4BPP,
+    .shape = SPRITE_SHAPE(32x32),
+    .x = 0,
+    .matrixNum = 0,
+    .size = SPRITE_SIZE(32x32),
+    .tileNum = 0,
+    .priority = 1,
     .paletteNum = 0,
     .affineParam = 0,
 };
@@ -585,6 +697,39 @@ static const struct SpriteTemplate sSpriteTemplate_Lickitung2 =
     .images = sPicTable_Lickitung,
     .affineAnims = gDummySpriteAffineAnimTable,
     .callback = SpriteCB_CPU
+};
+
+static const struct SpriteTemplate sSpriteTemplate_Lickitung3 =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_LTG_P3,
+    .oam = &sOam_Lickitung,
+    .anims = sAnims_Lickitung,
+    .images = sPicTable_Lickitung,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCB_CPU
+};
+
+static const struct SpriteTemplate sSpriteTemplate_Lickitung4 =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_LTG_P4,
+    .oam = &sOam_Lickitung,
+    .anims = sAnims_Lickitung,
+    .images = sPicTable_Lickitung,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCB_CPU
+};
+
+static const struct SpriteTemplate sSpriteTemplate_Tongue =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_LTG_TONGUE,
+    .oam = &sOam_Tongue,
+    .anims = sAnims_Tongue,
+    .images = sPicTable_Tongue,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCB_Tongue
 };
 
 static const struct SpriteTemplate sSpriteTemplate_Plate =
@@ -768,6 +913,10 @@ static const struct SpritePalette sSpritePalettes_LTG[] =
         .data = sIndicators_Pal,
         .tag = TAG_LTG_INDICATORS
     },
+    {
+        .data = sLickitung_Pal,
+        .tag = TAG_LTG_TONGUE
+    },
     {NULL},
 };
 
@@ -915,14 +1064,14 @@ static void CreateGameSprites(void)
     sprite = &gSprites[sIndicatorId];
     sLickitungId = sLTGData->lickitungSpriteId2;
 
-    sLTGData->lickitungSpriteId3 = CreateSprite(&sSpriteTemplate_Lickitung2, 150, 60, 1);
+    sLTGData->lickitungSpriteId3 = CreateSprite(&sSpriteTemplate_Lickitung3, 150, 60, 1);
     sprite = &gSprites[sLTGData->lickitungSpriteId3];
     sLickitungId = 2;
     sIndicatorId = CreateSprite(&sSpriteTemplate_IndicatorCP2, sprite->x, sprite->y - 18, 1);
     sprite = &gSprites[sIndicatorId];
     sLickitungId = sLTGData->lickitungSpriteId3;
 
-    sLTGData->lickitungSpriteId4 = CreateSprite(&sSpriteTemplate_Lickitung2, 150, 100, 1);
+    sLTGData->lickitungSpriteId4 = CreateSprite(&sSpriteTemplate_Lickitung4, 150, 100, 1);
     sprite = &gSprites[sLTGData->lickitungSpriteId4];
     sLickitungId = 3;
     sIndicatorId = CreateSprite(&sSpriteTemplate_IndicatorCP3, sprite->x, sprite->y - 18, 1);
@@ -1127,12 +1276,25 @@ static const u8 sIdleToLickAnimConvert[][2] =
     { IDLE_DOWN_LEFT,  12 },
     { IDLE_DOWN_RIGHT, 11 },
     { IDLE_UP_LEFT,    10 },
-    { IDLE_UP_RIGHT,   9  }
+    { IDLE_UP_RIGHT,    9 }
+};
+
+static const s8 sTonguePosOffsets[][2] =
+{
+    [LICK_UP]         = {   0, -24 },
+    [LICK_DOWN]       = {   0,  10 },
+    [LICK_LEFT]       = { -20,  -3 },
+    [LICK_RIGHT]      = {  20,  -3 },
+    [LICK_UP_LEFT]    = { -18, -20 },
+    [LICK_UP_RIGHT]   = {  18, -20 },
+    [LICK_DOWN_LEFT]  = { -16,   7 },
+    [LICK_DOWN_RIGHT] = {  16,   7 },
 };
 
 static void TryStartLickAnim(struct Sprite* sprite)
 {
-    u8 lickAnim;
+    u8 lickAnim, spriteId;
+
     switch (sDirection)
     {
     case LTG_DIR_UP:
@@ -1174,6 +1336,8 @@ static void TryStartLickAnim(struct Sprite* sprite)
         lickAnim = sprite->animNum;
     }
     
+    spriteId = CreateSprite(&sSpriteTemplate_Tongue, sprite->x + sTonguePosOffsets[lickAnim][0], sprite->y + sTonguePosOffsets[lickAnim][1], 2);
+    StartSpriteAnim(&gSprites[spriteId], lickAnim - LICK_UP);
     StartSpriteAnim(sprite, lickAnim);
     sSpriteState = LICKING;
 }
@@ -1503,6 +1667,7 @@ static void SpriteCB_CPU(struct Sprite *sprite)
                 {
                     sprite->x++;
                     TryStartLickAnim(sprite);
+                    return;
                 }
             }
             else if (sprite->x > sDiagonalStarts[LTG_BOTTOM_RIGHT][DIAG_X] - PIXELS_PER_DIAGONAL)
@@ -1511,6 +1676,7 @@ static void SpriteCB_CPU(struct Sprite *sprite)
                 {
                     sprite->x--;
                     TryStartLickAnim(sprite);
+                    return;
                 }
             }
 
@@ -1518,18 +1684,21 @@ static void SpriteCB_CPU(struct Sprite *sprite)
             {
                 sprite->y = AREA_BOTTOM;
                 TryStartLickAnim(sprite);
+                return;
             }
 
             if (sprite->x < AREA_LEFT)
             {
                 sprite->x = AREA_LEFT;
                 TryStartLickAnim(sprite);
+                return;
             }
 
             if (sprite->x > AREA_RIGHT)
             {
                 sprite->x = AREA_RIGHT;
                 TryStartLickAnim(sprite);
+                return;
             }
 
             for (u32 i = 0; i < 4; i++)
@@ -1574,6 +1743,7 @@ static void SpriteCB_CPU(struct Sprite *sprite)
                 {
                     sprite->y++;
                     TryStartLickAnim(sprite);
+                    return;
                 }
             }
             else if (sprite->y > sDiagonalStarts[LTG_BOTTOM_LEFT][DIAG_Y])
@@ -1582,6 +1752,7 @@ static void SpriteCB_CPU(struct Sprite *sprite)
                 {
                     sprite->y--;
                     TryStartLickAnim(sprite);
+                    return;
                 }
             }
 
@@ -1589,18 +1760,21 @@ static void SpriteCB_CPU(struct Sprite *sprite)
             {
                 sprite->x = AREA_LEFT;
                 TryStartLickAnim(sprite);
+                return;
             }
 
             if (sprite->y > AREA_BOTTOM)
             {
                 sprite->y = AREA_BOTTOM;
                 TryStartLickAnim(sprite);
+                return;
             }
 
             if (sprite->y < AREA_TOP)
             {
                 sprite->y = AREA_TOP;
                 TryStartLickAnim(sprite);
+                return;
             }
 
             for (u32 i = 0; i < 4; i++)
@@ -1645,6 +1819,7 @@ static void SpriteCB_CPU(struct Sprite *sprite)
                 {
                     sprite->y++;
                     TryStartLickAnim(sprite);
+                    return;
                 }
             }
             else if (sprite->y > sDiagonalStarts[LTG_BOTTOM_RIGHT][DIAG_Y])
@@ -1653,6 +1828,7 @@ static void SpriteCB_CPU(struct Sprite *sprite)
                 {
                     sprite->y--;
                     TryStartLickAnim(sprite);
+                    return;
                 }
             }
 
@@ -1660,18 +1836,21 @@ static void SpriteCB_CPU(struct Sprite *sprite)
             {
                 sprite->x = AREA_RIGHT;
                 TryStartLickAnim(sprite);
+                return;
             }
 
             if (sprite->y > AREA_BOTTOM)
             {
                 sprite->y = AREA_BOTTOM;
                 TryStartLickAnim(sprite);
+                return;
             }
 
             if (sprite->y < AREA_TOP)
             {
                 sprite->y = AREA_TOP;
                 TryStartLickAnim(sprite);
+                return;
             }
         }
 
@@ -1716,6 +1895,7 @@ static void SpriteCB_CPU(struct Sprite *sprite)
                 {
                     sprite->x++;
                     TryStartLickAnim(sprite);
+                    return;
                 }
             }
             else if (sprite->x > sDiagonalStarts[LTG_TOP_RIGHT][DIAG_X] - PIXELS_PER_DIAGONAL)
@@ -1724,6 +1904,7 @@ static void SpriteCB_CPU(struct Sprite *sprite)
                 {
                     sprite->x--;
                     TryStartLickAnim(sprite);
+                    return;
                 }
             }
 
@@ -1731,18 +1912,21 @@ static void SpriteCB_CPU(struct Sprite *sprite)
             {
                 sprite->y = AREA_TOP;
                 TryStartLickAnim(sprite);
+                return;
             }
 
             if (sprite->x < AREA_LEFT)
             {
                 sprite->x = AREA_LEFT;
                 TryStartLickAnim(sprite);
+                return;
             }
 
             if (sprite->x > AREA_RIGHT)
             {
                 sprite->x = AREA_RIGHT;
                 TryStartLickAnim(sprite);
+                return;
             }
 
             for (u32 i = 0; i < 4; i++)
@@ -1872,4 +2056,10 @@ static void SpriteCB_Indicator(struct Sprite *sprite)
 {
     sprite->x = gSprites[sLickitungId].x;
     sprite->y = gSprites[sLickitungId].y - 18;
+}
+
+static void SpriteCB_Tongue(struct Sprite *sprite)
+{
+    if (sprite->animEnded)
+        DestroySprite(sprite);
 }
