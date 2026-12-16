@@ -66,8 +66,17 @@ static const u16 sIndicators_Pal[] = INCGFX_U16("graphics/lickitung_game/1p.png"
 static const u32 sTongue_Gfx[] = INCGFX_U32("graphics/lickitung_game/tongue.png", ".4bpp");
 static const u16 sTongue_Pal[] = INCGFX_U16("graphics/lickitung_game/tongue.png", ".gbapal");
 
+struct LickitungScore
+{
+    u16 total;
+    u16 numPlates;
+    u8 lastEatenType;
+    u8 currentStreak;
+};
+
 struct LTGData
 {
+    struct LickitungScore scores[4];
     u8 lickitungSpriteId1;
     u8 lickitungSpriteId2;
     u8 lickitungSpriteId3;
@@ -104,7 +113,8 @@ EWRAM_DATA struct LTGData * sLTGData = NULL;
 
 #define HITBOX_RADIUS   12
 
-#define NUM_PLATES  12
+#define NUM_PLATES      12
+#define NUM_DIFF_SUSHI  8
 
 // Player movement directions
 #define LTG_DIR_IDLE         0
@@ -161,6 +171,9 @@ enum SushiTypes {
     SUSHI_7,
     SUSHI_NONE
 };
+
+// Task data
+#define tState      gTasks[taskId].data[0]
 
 // Sprite data
 #define sSpriteState    sprite->data[0]
@@ -1073,6 +1086,10 @@ void CB2_InitLickitungGame(void)
             // TODO: Exit gracefully
             return;
         }
+
+        for (u32 i = 0; i < 4; i++)
+            sLTGData->scores[i].lastEatenType = SUSHI_NONE;
+
         ShowBg(2);
         ShowBg(3);
         gMain.state++;
@@ -1095,8 +1112,6 @@ void CB2_InitLickitungGame(void)
         break;
     }
 }
-
-#define NUM_PLATES  12
 
 static const s16 sPlateCoords[NUM_PLATES][3] =
 {
@@ -1146,7 +1161,7 @@ static u8 *GetPlateSpriteIdPointerFromNum(u8 num)
     }
 }
 
-#define SUSHI_RESPAWN_TIMER 600
+#define SUSHI_RESPAWN_TIMER 350
 
 static void CreateGameSprites(void)
 {
@@ -1506,12 +1521,25 @@ static void CheckForSushi(struct Sprite *sprite)
     }
 }
 
+static const u16 sSushiScores[NUM_DIFF_SUSHI] =
+{
+    [SUSHI_0] =    20 ,
+    [SUSHI_1] =    50 ,
+    [SUSHI_2] =   150 ,
+    [SUSHI_3] =   200 ,
+    [SUSHI_4] =   250 ,
+    [SUSHI_5] =   350 ,
+    [SUSHI_6] =   600 ,
+    [SUSHI_7] =  1000 
+};
+
 #define sPTimer     data[5]
 #define sPIsSpicy   data[7]
 
 static void TryApplySushiEffects(struct Sprite *sprite)
 {
     u32 lickitungSpriteId;
+    u8 multiplier = 1;
 
     switch (sLickitungId)
     {
@@ -1531,7 +1559,7 @@ static void TryApplySushiEffects(struct Sprite *sprite)
     }
 
     // Turn green
-    if (sSushiType == SUSHI_0 || sSushiType == SUSHI_6)
+    if (sSushiType == SUSHI_0 || sSushiType == SUSHI_5 || sSushiType == SUSHI_6)
     {
         u32 palNum;
 
@@ -1558,6 +1586,21 @@ static void TryApplySushiEffects(struct Sprite *sprite)
         PlaySE(SE_A);
     }
 
+    if (sSushiType == sLTGData->scores[sLickitungId].lastEatenType)
+    {
+        sLTGData->scores[sLickitungId].currentStreak += 1;
+        if (sLTGData->scores[sLickitungId].currentStreak > 5)
+            sLTGData->scores[sLickitungId].currentStreak = 5;
+
+        multiplier = sLTGData->scores[sLickitungId].currentStreak;
+    }
+    else
+    {
+        sLTGData->scores[sLickitungId].currentStreak = 0;
+    }
+
+    sLTGData->scores[sLickitungId].total += sSushiScores[sSushiType] * multiplier;
+    sLTGData->scores[sLickitungId].numPlates++;
     sSushiType = SUSHI_NONE;
 }
 
