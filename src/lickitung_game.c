@@ -29,7 +29,6 @@ static void SpriteCB_Plate(struct Sprite *sprite);
 static void SpriteCB_Sushi(struct Sprite *sprite);
 static void SpriteCB_Indicator(struct Sprite *sprite);
 static void SpriteCB_Tongue(struct Sprite *sprite);
-static void SpriteCB_ScorePlates(struct Sprite *sprite);
 
 static const u32 gLickitungBG_Tilemap[] = INCGFX_U32("graphics/lickitung_game/BG.bin", ".smolTM");
 static const u32 gLickitungBG_Gfx[] = INCGFX_U32("graphics/lickitung_game/BG.png", ".4bpp.smol");
@@ -103,8 +102,9 @@ EWRAM_DATA struct LTGData * sLTGData = NULL;
 
 #define HITBOX_RADIUS   12
 
-#define NUM_PLATES      12
-#define NUM_DIFF_SUSHI  8
+#define NUM_PLATES              12
+#define NUM_DIFF_SUSHI          8
+#define MAX_NUM_SCORE_PLATES    40
 
 // Player movement directions
 #define LTG_DIR_IDLE         0
@@ -283,6 +283,26 @@ static const struct SpriteFrameImage sPicTable_ScorePlates[] =
     LTG_FRAME(sScorePlates_Gfx, 18, 8, 4),
     LTG_FRAME(sScorePlates_Gfx, 19, 8, 4),
     LTG_FRAME(sScorePlates_Gfx, 20, 8, 4),
+    LTG_FRAME(sScorePlates_Gfx, 21, 8, 4),
+    LTG_FRAME(sScorePlates_Gfx, 22, 8, 4),
+    LTG_FRAME(sScorePlates_Gfx, 23, 8, 4),
+    LTG_FRAME(sScorePlates_Gfx, 24, 8, 4),
+    LTG_FRAME(sScorePlates_Gfx, 25, 8, 4),
+    LTG_FRAME(sScorePlates_Gfx, 26, 8, 4),
+    LTG_FRAME(sScorePlates_Gfx, 27, 8, 4),
+    LTG_FRAME(sScorePlates_Gfx, 28, 8, 4),
+    LTG_FRAME(sScorePlates_Gfx, 29, 8, 4),
+    LTG_FRAME(sScorePlates_Gfx, 30, 8, 4),
+    LTG_FRAME(sScorePlates_Gfx, 31, 8, 4),
+    LTG_FRAME(sScorePlates_Gfx, 32, 8, 4),
+    LTG_FRAME(sScorePlates_Gfx, 33, 8, 4),
+    LTG_FRAME(sScorePlates_Gfx, 34, 8, 4),
+    LTG_FRAME(sScorePlates_Gfx, 35, 8, 4),
+    LTG_FRAME(sScorePlates_Gfx, 36, 8, 4),
+    LTG_FRAME(sScorePlates_Gfx, 37, 8, 4),
+    LTG_FRAME(sScorePlates_Gfx, 38, 8, 4),
+    LTG_FRAME(sScorePlates_Gfx, 39, 8, 4),
+    LTG_FRAME(sScorePlates_Gfx, 40, 8, 4),
 };
 
 static const struct SpriteFrameImage sPicTable_Plate[] =
@@ -777,6 +797,126 @@ static const union AnimCmd sAnim_ScorePlates20[] =
     ANIMCMD_END
 };
 
+static const union AnimCmd sAnim_ScorePlates21[] =
+{
+    ANIMCMD_FRAME(.imageValue = 21, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_ScorePlates22[] =
+{
+    ANIMCMD_FRAME(.imageValue = 22, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_ScorePlates23[] =
+{
+    ANIMCMD_FRAME(.imageValue = 23, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_ScorePlates24[] =
+{
+    ANIMCMD_FRAME(.imageValue = 24, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_ScorePlates25[] =
+{
+    ANIMCMD_FRAME(.imageValue = 25, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_ScorePlates26[] =
+{
+    ANIMCMD_FRAME(.imageValue = 26, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_ScorePlates27[] =
+{
+    ANIMCMD_FRAME(.imageValue = 27, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_ScorePlates28[] =
+{
+    ANIMCMD_FRAME(.imageValue = 28, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_ScorePlates29[] =
+{
+    ANIMCMD_FRAME(.imageValue = 29, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_ScorePlates30[] =
+{
+    ANIMCMD_FRAME(.imageValue = 30, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_ScorePlates31[] =
+{
+    ANIMCMD_FRAME(.imageValue = 31, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_ScorePlates32[] =
+{
+    ANIMCMD_FRAME(.imageValue = 32, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_ScorePlates33[] =
+{
+    ANIMCMD_FRAME(.imageValue = 33, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_ScorePlates34[] =
+{
+    ANIMCMD_FRAME(.imageValue = 34, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_ScorePlates35[] =
+{
+    ANIMCMD_FRAME(.imageValue = 35, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_ScorePlates36[] =
+{
+    ANIMCMD_FRAME(.imageValue = 36, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_ScorePlates37[] =
+{
+    ANIMCMD_FRAME(.imageValue = 37, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_ScorePlates38[] =
+{
+    ANIMCMD_FRAME(.imageValue = 38, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_ScorePlates39[] =
+{
+    ANIMCMD_FRAME(.imageValue = 39, .duration = 1),
+    ANIMCMD_END
+};
+
+static const union AnimCmd sAnim_ScorePlates40[] =
+{
+    ANIMCMD_FRAME(.imageValue = 40, .duration = 1),
+    ANIMCMD_END
+};
+
 static const union AnimCmd * const sAnims_ScorePlates[] =
 {
     sAnim_ScorePlates0,
@@ -800,6 +940,26 @@ static const union AnimCmd * const sAnims_ScorePlates[] =
     sAnim_ScorePlates18,
     sAnim_ScorePlates19,
     sAnim_ScorePlates20,
+    sAnim_ScorePlates21,
+    sAnim_ScorePlates22,
+    sAnim_ScorePlates23,
+    sAnim_ScorePlates24,
+    sAnim_ScorePlates25,
+    sAnim_ScorePlates26,
+    sAnim_ScorePlates27,
+    sAnim_ScorePlates28,
+    sAnim_ScorePlates29,
+    sAnim_ScorePlates30,
+    sAnim_ScorePlates31,
+    sAnim_ScorePlates32,
+    sAnim_ScorePlates33,
+    sAnim_ScorePlates34,
+    sAnim_ScorePlates35,
+    sAnim_ScorePlates36,
+    sAnim_ScorePlates37,
+    sAnim_ScorePlates38,
+    sAnim_ScorePlates39,
+    sAnim_ScorePlates40,
 };
 
 static const union AffineAnimCmd sAffineAnim_SushiStart[] =
@@ -1130,7 +1290,7 @@ static const struct SpriteTemplate sSpriteTemplate_ScorePlates =
     .anims = sAnims_ScorePlates,
     .images = sPicTable_ScorePlates,
     .affineAnims = gDummySpriteAffineAnimTable,
-    .callback = SpriteCB_ScorePlates
+    .callback = SpriteCallbackDummy
 };
 
 static const struct SpritePalette sSpritePalettes_LTG[] =
@@ -1753,8 +1913,8 @@ static void TryApplySushiEffects(struct Sprite *sprite)
 
     sLTGData->scores[sLickitungId].total += sSushiScores[sSushiType] * multiplier;
     sLTGData->scores[sLickitungId].numPlates++;
-    if (sLTGData->scores[sLickitungId].numPlates > 20)
-        sLTGData->scores[sLickitungId].numPlates = 20;
+    if (sLTGData->scores[sLickitungId].numPlates > MAX_NUM_SCORE_PLATES)
+        sLTGData->scores[sLickitungId].numPlates = MAX_NUM_SCORE_PLATES;
     StartSpriteAnim(&gSprites[sLTGData->scorePlateSpriteIds[sLickitungId]], sLTGData->scores[sLickitungId].numPlates);
     sSushiType = SUSHI_NONE;
 }
@@ -2536,9 +2696,4 @@ static void SpriteCB_Tongue(struct Sprite *sprite)
         FreeSpriteOamMatrix(sprite);
         DestroySprite(sprite);
     }
-}
-
-static void SpriteCB_ScorePlates(struct Sprite *sprite)
-{
-
 }
