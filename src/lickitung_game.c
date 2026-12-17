@@ -77,22 +77,8 @@ struct LickitungScore
 struct LTGData
 {
     struct LickitungScore scores[4];
-    u8 lickitungSpriteId1;
-    u8 lickitungSpriteId2;
-    u8 lickitungSpriteId3;
-    u8 lickitungSpriteId4;
-    u8 plateSpriteId1;
-    u8 plateSpriteId2;
-    u8 plateSpriteId3;
-    u8 plateSpriteId4;
-    u8 plateSpriteId5;
-    u8 plateSpriteId6;
-    u8 plateSpriteId7;
-    u8 plateSpriteId8;
-    u8 plateSpriteId9;
-    u8 plateSpriteId10;
-    u8 plateSpriteId11;
-    u8 plateSpriteId12;
+    u8 lickitungSpriteIds[4];
+    u8 plateSpriteIds[12];
 };
 
 EWRAM_DATA struct LTGData * sLTGData = NULL;
@@ -1129,38 +1115,6 @@ static const s16 sPlateCoords[NUM_PLATES][3] =
     [11]= { 156,  18, LTG_DIR_LEFT }
 };
 
-static u8 *GetPlateSpriteIdPointerFromNum(u8 num)
-{
-    switch (num)
-    {
-    case 0:
-    default:
-        return &sLTGData->plateSpriteId1;
-    case 1:
-        return &sLTGData->plateSpriteId2;
-    case 2:
-        return &sLTGData->plateSpriteId3;
-    case 3:
-        return &sLTGData->plateSpriteId4;
-    case 4:
-        return &sLTGData->plateSpriteId5;
-    case 5:
-        return &sLTGData->plateSpriteId6;
-    case 6:
-        return &sLTGData->plateSpriteId7;
-    case 7:
-        return &sLTGData->plateSpriteId8;
-    case 8:
-        return &sLTGData->plateSpriteId9;
-    case 9:
-        return &sLTGData->plateSpriteId10;
-    case 10:
-        return &sLTGData->plateSpriteId11;
-    case 11:
-        return &sLTGData->plateSpriteId12;
-    }
-}
-
 #define SUSHI_RESPAWN_TIMER 350
 
 static void CreateGameSprites(void)
@@ -1169,37 +1123,37 @@ static void CreateGameSprites(void)
     static const struct SpriteTemplate* sushiTemplate;
     u32 sushiSpriteId;
 
-    sLTGData->lickitungSpriteId1 = CreateSprite(&sSpriteTemplate_Lickitung1, 90, 100, 1);
-    sprite = &gSprites[sLTGData->lickitungSpriteId1];
+    sLTGData->lickitungSpriteIds[0] = CreateSprite(&sSpriteTemplate_Lickitung1, 90, 100, 1);
+    sprite = &gSprites[sLTGData->lickitungSpriteIds[0]];
     sLickitungId = 0;
     sIndicatorId = CreateSprite(&sSpriteTemplate_Indicator1P, sprite->x, sprite->y - 18, 1);
     sprite = &gSprites[sIndicatorId];
-    sLickitungId = sLTGData->lickitungSpriteId1;
+    sLickitungId = sLTGData->lickitungSpriteIds[0];
 
-    sLTGData->lickitungSpriteId2 = CreateSprite(&sSpriteTemplate_Lickitung2, 90, 60, 1);
-    sprite = &gSprites[sLTGData->lickitungSpriteId2];
+    sLTGData->lickitungSpriteIds[1] = CreateSprite(&sSpriteTemplate_Lickitung2, 90, 60, 1);
+    sprite = &gSprites[sLTGData->lickitungSpriteIds[1]];
     sLickitungId = 1;
     sIndicatorId = CreateSprite(&sSpriteTemplate_IndicatorCP1, sprite->x, sprite->y - 18, 1);
     sprite = &gSprites[sIndicatorId];
-    sLickitungId = sLTGData->lickitungSpriteId2;
+    sLickitungId = sLTGData->lickitungSpriteIds[1];
 
-    sLTGData->lickitungSpriteId3 = CreateSprite(&sSpriteTemplate_Lickitung3, 150, 60, 1);
-    sprite = &gSprites[sLTGData->lickitungSpriteId3];
+    sLTGData->lickitungSpriteIds[2] = CreateSprite(&sSpriteTemplate_Lickitung3, 150, 60, 1);
+    sprite = &gSprites[sLTGData->lickitungSpriteIds[2]];
     sLickitungId = 2;
     sIndicatorId = CreateSprite(&sSpriteTemplate_IndicatorCP2, sprite->x, sprite->y - 18, 1);
     sprite = &gSprites[sIndicatorId];
-    sLickitungId = sLTGData->lickitungSpriteId3;
+    sLickitungId = sLTGData->lickitungSpriteIds[2];
 
-    sLTGData->lickitungSpriteId4 = CreateSprite(&sSpriteTemplate_Lickitung4, 150, 100, 1);
-    sprite = &gSprites[sLTGData->lickitungSpriteId4];
+    sLTGData->lickitungSpriteIds[3] = CreateSprite(&sSpriteTemplate_Lickitung4, 150, 100, 1);
+    sprite = &gSprites[sLTGData->lickitungSpriteIds[3]];
     sLickitungId = 3;
     sIndicatorId = CreateSprite(&sSpriteTemplate_IndicatorCP3, sprite->x, sprite->y - 18, 1);
     sprite = &gSprites[sIndicatorId];
-    sLickitungId = sLTGData->lickitungSpriteId4;
+    sLickitungId = sLTGData->lickitungSpriteIds[3];
 
     for (u32 i = 0; i < NUM_PLATES; i++)
     {
-        u8 *plateIdPointer = GetPlateSpriteIdPointerFromNum(i);
+        u8 *plateIdPointer = &sLTGData->plateSpriteIds[i];
         u32 sushiType = Random() % 8;
 
         *plateIdPointer = CreateSprite(&sSpriteTemplate_Plate, sPlateCoords[i][0], sPlateCoords[i][1], 2);
@@ -1500,7 +1454,7 @@ static void CheckForSushi(struct Sprite *sprite)
 
     for (u32 i = 0; i < NUM_PLATES; i++)
     {
-        u8 plateSpriteId = *(GetPlateSpriteIdPointerFromNum(i));
+        u8 plateSpriteId = sLTGData->plateSpriteIds[i];
         struct Sprite *plateSprite = &gSprites[plateSpriteId];
 
         if (plateSprite->sPPlateSushiId)
@@ -1538,25 +1492,8 @@ static const u16 sSushiScores[NUM_DIFF_SUSHI] =
 
 static void TryApplySushiEffects(struct Sprite *sprite)
 {
-    u32 lickitungSpriteId;
+    u32 lickitungSpriteId = sLTGData->lickitungSpriteIds[sLickitungId];;
     u8 multiplier = 1;
-
-    switch (sLickitungId)
-    {
-    default:
-    case 0:
-        lickitungSpriteId = sLTGData->lickitungSpriteId1;
-        break;
-    case 1:
-        lickitungSpriteId = sLTGData->lickitungSpriteId2;
-        break;
-    case 2:
-        lickitungSpriteId = sLTGData->lickitungSpriteId3;
-        break;
-    case 3:
-        lickitungSpriteId = sLTGData->lickitungSpriteId4;
-        break;
-    }
 
     // Turn green
     if (sSushiType == SUSHI_0 || sSushiType == SUSHI_5 || sSushiType == SUSHI_6)
@@ -1744,23 +1681,7 @@ static void SpriteCB_Player(struct Sprite *sprite)
             if (i == sLickitungId)
                 continue;
 
-            struct Sprite *sprite2;
-
-            switch (i)
-            {
-            case 0:
-                sprite2 = &gSprites[sLTGData->lickitungSpriteId1];
-                break;
-            case 1:
-                sprite2 = &gSprites[sLTGData->lickitungSpriteId2];
-                break;
-            case 2:
-                sprite2 = &gSprites[sLTGData->lickitungSpriteId3];
-                break;
-            case 3:
-                sprite2 = &gSprites[sLTGData->lickitungSpriteId4];
-                break;
-            }
+            struct Sprite *sprite2 = &gSprites[sLTGData->lickitungSpriteIds[i]];
 
             if (sprite->x < sprite2->x + HITBOX_RADIUS && sprite->x > sprite2->x - HITBOX_RADIUS)
             {
@@ -1800,23 +1721,7 @@ static void SpriteCB_Player(struct Sprite *sprite)
             if (i == sLickitungId)
                 continue;
 
-            struct Sprite *sprite2;
-
-            switch (i)
-            {
-            case 0:
-                sprite2 = &gSprites[sLTGData->lickitungSpriteId1];
-                break;
-            case 1:
-                sprite2 = &gSprites[sLTGData->lickitungSpriteId2];
-                break;
-            case 2:
-                sprite2 = &gSprites[sLTGData->lickitungSpriteId3];
-                break;
-            case 3:
-                sprite2 = &gSprites[sLTGData->lickitungSpriteId4];
-                break;
-            }
+            struct Sprite *sprite2 = &gSprites[sLTGData->lickitungSpriteIds[i]];
 
             if (sprite->x < sprite2->x + HITBOX_RADIUS && sprite->x > sprite2->x - HITBOX_RADIUS)
             {
@@ -1857,23 +1762,7 @@ static void SpriteCB_Player(struct Sprite *sprite)
             if (i == sLickitungId)
                 continue;
 
-            struct Sprite *sprite2;
-
-            switch (i)
-            {
-            case 0:
-                sprite2 = &gSprites[sLTGData->lickitungSpriteId1];
-                break;
-            case 1:
-                sprite2 = &gSprites[sLTGData->lickitungSpriteId2];
-                break;
-            case 2:
-                sprite2 = &gSprites[sLTGData->lickitungSpriteId3];
-                break;
-            case 3:
-                sprite2 = &gSprites[sLTGData->lickitungSpriteId4];
-                break;
-            }
+            struct Sprite *sprite2 = &gSprites[sLTGData->lickitungSpriteIds[i]];
 
             if (sprite->x < sprite2->x + HITBOX_RADIUS && sprite->x > sprite2->x - HITBOX_RADIUS)
             {
@@ -1912,23 +1801,7 @@ static void SpriteCB_Player(struct Sprite *sprite)
             if (i == sLickitungId)
                 continue;
 
-            struct Sprite *sprite2;
-
-            switch (i)
-            {
-            case 0:
-                sprite2 = &gSprites[sLTGData->lickitungSpriteId1];
-                break;
-            case 1:
-                sprite2 = &gSprites[sLTGData->lickitungSpriteId2];
-                break;
-            case 2:
-                sprite2 = &gSprites[sLTGData->lickitungSpriteId3];
-                break;
-            case 3:
-                sprite2 = &gSprites[sLTGData->lickitungSpriteId4];
-                break;
-            }
+            struct Sprite *sprite2 = &gSprites[sLTGData->lickitungSpriteIds[i]];
 
             if (sprite->x < sprite2->x + HITBOX_RADIUS && sprite->x > sprite2->x - HITBOX_RADIUS)
             {
@@ -2032,23 +1905,7 @@ static void SpriteCB_CPU(struct Sprite *sprite)
                 if (i == sLickitungId)
                     continue;
 
-                struct Sprite *sprite2;
-
-                switch (i)
-                {
-                case 0:
-                    sprite2 = &gSprites[sLTGData->lickitungSpriteId1];
-                    break;
-                case 1:
-                    sprite2 = &gSprites[sLTGData->lickitungSpriteId2];
-                    break;
-                case 2:
-                    sprite2 = &gSprites[sLTGData->lickitungSpriteId3];
-                    break;
-                case 3:
-                    sprite2 = &gSprites[sLTGData->lickitungSpriteId4];
-                    break;
-                }
+                struct Sprite *sprite2 = &gSprites[sLTGData->lickitungSpriteIds[i]];
 
                 if (sprite->x < sprite2->x + HITBOX_RADIUS && sprite->x > sprite2->x - HITBOX_RADIUS)
                 {
@@ -2108,23 +1965,7 @@ static void SpriteCB_CPU(struct Sprite *sprite)
                 if (i == sLickitungId)
                     continue;
 
-                struct Sprite *sprite2;
-
-                switch (i)
-                {
-                case 0:
-                    sprite2 = &gSprites[sLTGData->lickitungSpriteId1];
-                    break;
-                case 1:
-                    sprite2 = &gSprites[sLTGData->lickitungSpriteId2];
-                    break;
-                case 2:
-                    sprite2 = &gSprites[sLTGData->lickitungSpriteId3];
-                    break;
-                case 3:
-                    sprite2 = &gSprites[sLTGData->lickitungSpriteId4];
-                    break;
-                }
+                struct Sprite *sprite2 = &gSprites[sLTGData->lickitungSpriteIds[i]];
 
                 if (sprite->x < sprite2->x + HITBOX_RADIUS && sprite->x > sprite2->x - HITBOX_RADIUS)
                 {
@@ -2185,23 +2026,7 @@ static void SpriteCB_CPU(struct Sprite *sprite)
                 if (i == sLickitungId)
                     continue;
 
-                struct Sprite *sprite2;
-
-                switch (i)
-                {
-                case 0:
-                    sprite2 = &gSprites[sLTGData->lickitungSpriteId1];
-                    break;
-                case 1:
-                    sprite2 = &gSprites[sLTGData->lickitungSpriteId2];
-                    break;
-                case 2:
-                    sprite2 = &gSprites[sLTGData->lickitungSpriteId3];
-                    break;
-                case 3:
-                    sprite2 = &gSprites[sLTGData->lickitungSpriteId4];
-                    break;
-                }
+                struct Sprite *sprite2 = &gSprites[sLTGData->lickitungSpriteIds[i]];
 
                 if (sprite->x < sprite2->x + HITBOX_RADIUS && sprite->x > sprite2->x - HITBOX_RADIUS)
                 {
@@ -2260,23 +2085,7 @@ static void SpriteCB_CPU(struct Sprite *sprite)
                 if (i == sLickitungId)
                     continue;
 
-                struct Sprite *sprite2;
-
-                switch (i)
-                {
-                case 0:
-                    sprite2 = &gSprites[sLTGData->lickitungSpriteId1];
-                    break;
-                case 1:
-                    sprite2 = &gSprites[sLTGData->lickitungSpriteId2];
-                    break;
-                case 2:
-                    sprite2 = &gSprites[sLTGData->lickitungSpriteId3];
-                    break;
-                case 3:
-                    sprite2 = &gSprites[sLTGData->lickitungSpriteId4];
-                    break;
-                }
+                struct Sprite *sprite2 = &gSprites[sLTGData->lickitungSpriteIds[i]];
 
                 if (sprite->x < sprite2->x + HITBOX_RADIUS && sprite->x > sprite2->x - HITBOX_RADIUS)
                 {
