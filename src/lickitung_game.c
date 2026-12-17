@@ -58,9 +58,9 @@ static const u16 sSushi_5_8_Pal[] = INCGFX_U16("graphics/lickitung_game/sushi5.p
 static const u16 sSushi_6_7_Pal[] = INCGFX_U16("graphics/lickitung_game/sushi6.png", ".gbapal");
 
 static const u32 s1P_Gfx[] = INCGFX_U32("graphics/lickitung_game/1p.png", ".4bpp");
-static const u32 sCP1_Gfx[] = INCGFX_U32("graphics/lickitung_game/cp1.png", ".4bpp");
-static const u32 sCP2_Gfx[] = INCGFX_U32("graphics/lickitung_game/cp2.png", ".4bpp");
-static const u32 sCP3_Gfx[] = INCGFX_U32("graphics/lickitung_game/cp3.png", ".4bpp");
+static const u32 s2C_Gfx[] = INCGFX_U32("graphics/lickitung_game/2c.png", ".4bpp");
+static const u32 s3C_Gfx[] = INCGFX_U32("graphics/lickitung_game/3c.png", ".4bpp");
+static const u32 s4C_Gfx[] = INCGFX_U32("graphics/lickitung_game/4c.png", ".4bpp");
 static const u16 sIndicators_Pal[] = INCGFX_U16("graphics/lickitung_game/1p.png", ".gbapal");
 
 static const u32 sTongue_Gfx[] = INCGFX_U32("graphics/lickitung_game/tongue.png", ".4bpp");
@@ -306,19 +306,19 @@ static const struct SpriteFrameImage sPicTable_Indicator1P[] =
     LTG_FRAME(s1P_Gfx, 0, 2, 2),
 };
 
-static const struct SpriteFrameImage sPicTable_IndicatorCP1[] =
+static const struct SpriteFrameImage sPicTable_Indicator2C[] =
 {
-    LTG_FRAME(sCP1_Gfx, 0, 2, 2),
+    LTG_FRAME(s2C_Gfx, 0, 2, 2),
 };
 
-static const struct SpriteFrameImage sPicTable_IndicatorCP2[] =
+static const struct SpriteFrameImage sPicTable_Indicator3C[] =
 {
-    LTG_FRAME(sCP2_Gfx, 0, 2, 2),
+    LTG_FRAME(s3C_Gfx, 0, 2, 2),
 };
 
-static const struct SpriteFrameImage sPicTable_IndicatorCP3[] =
+static const struct SpriteFrameImage sPicTable_Indicator4C[] =
 {
-    LTG_FRAME(sCP3_Gfx, 0, 2, 2),
+    LTG_FRAME(s4C_Gfx, 0, 2, 2),
 };
 
 static const union AnimCmd sAnim_Normal[] =
@@ -892,35 +892,35 @@ static const struct SpriteTemplate sSpriteTemplate_Indicator1P =
     .callback = SpriteCB_Indicator
 };
 
-static const struct SpriteTemplate sSpriteTemplate_IndicatorCP1 =
+static const struct SpriteTemplate sSpriteTemplate_Indicator2C =
 {
     .tileTag = TAG_NONE,
     .paletteTag = TAG_LTG_INDICATORS,
     .oam = &sOam_Indicator,
     .anims = sAnims_Indicator,
-    .images = sPicTable_IndicatorCP1,
+    .images = sPicTable_Indicator2C,
     .affineAnims = gDummySpriteAffineAnimTable,
     .callback = SpriteCB_Indicator
 };
 
-static const struct SpriteTemplate sSpriteTemplate_IndicatorCP2 =
+static const struct SpriteTemplate sSpriteTemplate_Indicator3C =
 {
     .tileTag = TAG_NONE,
     .paletteTag = TAG_LTG_INDICATORS,
     .oam = &sOam_Indicator,
     .anims = sAnims_Indicator,
-    .images = sPicTable_IndicatorCP2,
+    .images = sPicTable_Indicator3C,
     .affineAnims = gDummySpriteAffineAnimTable,
     .callback = SpriteCB_Indicator
 };
 
-static const struct SpriteTemplate sSpriteTemplate_IndicatorCP3 =
+static const struct SpriteTemplate sSpriteTemplate_Indicator4C =
 {
     .tileTag = TAG_NONE,
     .paletteTag = TAG_LTG_INDICATORS,
     .oam = &sOam_Indicator,
     .anims = sAnims_Indicator,
-    .images = sPicTable_IndicatorCP3,
+    .images = sPicTable_Indicator4C,
     .affineAnims = gDummySpriteAffineAnimTable,
     .callback = SpriteCB_Indicator
 };
@@ -1133,21 +1133,21 @@ static void CreateGameSprites(void)
     sLTGData->lickitungSpriteIds[1] = CreateSprite(&sSpriteTemplate_Lickitung2, 90, 60, 1);
     sprite = &gSprites[sLTGData->lickitungSpriteIds[1]];
     sLickitungId = 1;
-    sIndicatorId = CreateSprite(&sSpriteTemplate_IndicatorCP1, sprite->x, sprite->y - 18, 1);
+    sIndicatorId = CreateSprite(&sSpriteTemplate_Indicator2C, sprite->x, sprite->y - 18, 1);
     sprite = &gSprites[sIndicatorId];
     sLickitungId = sLTGData->lickitungSpriteIds[1];
 
     sLTGData->lickitungSpriteIds[2] = CreateSprite(&sSpriteTemplate_Lickitung3, 150, 60, 1);
     sprite = &gSprites[sLTGData->lickitungSpriteIds[2]];
     sLickitungId = 2;
-    sIndicatorId = CreateSprite(&sSpriteTemplate_IndicatorCP2, sprite->x, sprite->y - 18, 1);
+    sIndicatorId = CreateSprite(&sSpriteTemplate_Indicator3C, sprite->x, sprite->y - 18, 1);
     sprite = &gSprites[sIndicatorId];
     sLickitungId = sLTGData->lickitungSpriteIds[2];
 
     sLTGData->lickitungSpriteIds[3] = CreateSprite(&sSpriteTemplate_Lickitung4, 150, 100, 1);
     sprite = &gSprites[sLTGData->lickitungSpriteIds[3]];
     sLickitungId = 3;
-    sIndicatorId = CreateSprite(&sSpriteTemplate_IndicatorCP3, sprite->x, sprite->y - 18, 1);
+    sIndicatorId = CreateSprite(&sSpriteTemplate_Indicator4C, sprite->x, sprite->y - 18, 1);
     sprite = &gSprites[sIndicatorId];
     sLickitungId = sLTGData->lickitungSpriteIds[3];
 
