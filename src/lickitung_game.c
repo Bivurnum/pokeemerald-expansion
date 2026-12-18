@@ -82,6 +82,12 @@ static const u32 s4CBig_Gfx[] = INCGFX_U32("graphics/lickitung_game/4c_big.png",
 static const u32 sMultiplier_Gfx[] = INCGFX_U32("graphics/lickitung_game/multiplier.png", ".4bpp");
 static const u16 sMultiplier_Pal[] = INCGFX_U16("graphics/lickitung_game/multiplier.png", ".gbapal");
 
+static const u32 s3_Gfx[] = INCGFX_U32("graphics/lickitung_game/3.png", ".4bpp");
+static const u32 s2_Gfx[] = INCGFX_U32("graphics/lickitung_game/2.png", ".4bpp");
+static const u32 s1_Gfx[] = INCGFX_U32("graphics/lickitung_game/1.png", ".4bpp");
+static const u32 sGo_Gfx[] = INCGFX_U32("graphics/lickitung_game/go.png", ".4bpp");
+static const u16 sGo_Pal[] = INCGFX_U16("graphics/lickitung_game/go.png", ".gbapal");
+
 struct LickitungScore
 {
     u16 total;
@@ -96,6 +102,7 @@ struct LTGData
     u8 lickitungSpriteIds[4];
     u8 plateSpriteIds[12];
     u8 scorePlateSpriteIds[4];
+    u8 goSpriteId;
     u8 gamePaused:1;
     u8 padding1:7;
 };
@@ -115,6 +122,7 @@ EWRAM_DATA struct LTGData * sLTGData = NULL;
 #define TAG_LTG_INDICATORS  0x2008
 #define TAG_LTG_TONGUE      0x2009
 #define TAG_LTG_MULTIPLIER  0x200A
+#define TAG_LTG_GO          0x200B
 
 #define HITBOX_RADIUS   12
 
@@ -181,6 +189,7 @@ enum SushiTypes {
 
 // Task data
 #define tState      gTasks[taskId].data[0]
+#define tCounter    gTasks[taskId].data[1]
 
 // Sprite data
 #define sSpriteState    sprite->data[0]
@@ -428,6 +437,26 @@ static const struct SpriteFrameImage sPicTable_3CBig[] =
 static const struct SpriteFrameImage sPicTable_4CBig[] =
 {
     LTG_FRAME(s4CBig_Gfx, 0, 4, 4),
+};
+
+static const struct SpriteFrameImage sPicTable_3[] =
+{
+    LTG_FRAME(s3_Gfx, 0, 4, 4),
+};
+
+static const struct SpriteFrameImage sPicTable_2[] =
+{
+    LTG_FRAME(s2_Gfx, 0, 4, 4),
+};
+
+static const struct SpriteFrameImage sPicTable_1[] =
+{
+    LTG_FRAME(s1_Gfx, 0, 4, 4),
+};
+
+static const struct SpriteFrameImage sPicTable_Go[] =
+{
+    LTG_FRAME(sGo_Gfx, 0, 4, 4),
 };
 
 static const union AnimCmd sAnim_Normal[] =
@@ -727,6 +756,11 @@ static const union AnimCmd * const sAnims_Sushi[] =
 };
 
 static const union AnimCmd * const sAnims_Indicator[] =
+{
+    sAnim_Normal,
+};
+
+static const union AnimCmd * const sAnims_Go[] =
 {
     sAnim_Normal,
 };
@@ -1090,6 +1124,18 @@ static const union AffineAnimCmd *const sAffineAnims_Sushi[] =
     sAffineAnim_SushiShrink,
 };
 
+static const union AffineAnimCmd sAffineAnim_Go[] =
+{
+    AFFINEANIMCMD_FRAME(16, 16, 0, 0),
+    AFFINEANIMCMD_FRAME(16, 16, 0, 15),
+    AFFINEANIMCMD_END,
+};
+
+static const union AffineAnimCmd *const sAffineAnims_Go[] =
+{
+    sAffineAnim_Go,
+};
+
 static const struct OamData sOam_Lickitung =
 {
     .y = DISPLAY_HEIGHT,
@@ -1205,6 +1251,23 @@ static const struct OamData sOam_BigIndicators =
     .size = SPRITE_SIZE(32x32),
     .tileNum = 0,
     .priority = 1,
+    .paletteNum = 0,
+    .affineParam = 0,
+};
+
+static const struct OamData sOam_Go =
+{
+    .y = DISPLAY_HEIGHT,
+    .affineMode = ST_OAM_AFFINE_NORMAL,
+    .objMode = ST_OAM_OBJ_NORMAL,
+    .mosaic = FALSE,
+    .bpp = ST_OAM_4BPP,
+    .shape = SPRITE_SHAPE(32x32),
+    .x = 0,
+    .matrixNum = 0,
+    .size = SPRITE_SIZE(32x32),
+    .tileNum = 0,
+    .priority = 0,
     .paletteNum = 0,
     .affineParam = 0,
 };
@@ -1473,6 +1536,50 @@ static const struct SpriteTemplate sSpriteTemplate_Multiplier =
     .callback = SpriteCB_Multiplier
 };
 
+static const struct SpriteTemplate sSpriteTemplate_3 =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_LTG_GO,
+    .oam = &sOam_Go,
+    .anims = sAnims_Go,
+    .images = sPicTable_3,
+    .affineAnims = sAffineAnims_Go,
+    .callback = SpriteCallbackDummy
+};
+
+static const struct SpriteTemplate sSpriteTemplate_2 =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_LTG_GO,
+    .oam = &sOam_Go,
+    .anims = sAnims_Go,
+    .images = sPicTable_2,
+    .affineAnims = sAffineAnims_Go,
+    .callback = SpriteCallbackDummy
+};
+
+static const struct SpriteTemplate sSpriteTemplate_1 =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_LTG_GO,
+    .oam = &sOam_Go,
+    .anims = sAnims_Go,
+    .images = sPicTable_1,
+    .affineAnims = sAffineAnims_Go,
+    .callback = SpriteCallbackDummy
+};
+
+static const struct SpriteTemplate sSpriteTemplate_Go =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_LTG_GO,
+    .oam = &sOam_Go,
+    .anims = sAnims_Go,
+    .images = sPicTable_Go,
+    .affineAnims = sAffineAnims_Go,
+    .callback = SpriteCallbackDummy
+};
+
 static const struct SpritePalette sSpritePalettes_LTG[] =
 {
     {
@@ -1518,6 +1625,10 @@ static const struct SpritePalette sSpritePalettes_LTG[] =
     {
         .data = sMultiplier_Pal,
         .tag = TAG_LTG_MULTIPLIER
+    },
+    {
+        .data = sGo_Pal,
+        .tag = TAG_LTG_GO
     },
     {NULL},
 };
@@ -1645,10 +1756,8 @@ void CB2_InitLickitungGame(void)
         break;
     case 7:
         // Start fade in
-        u32 taskId;
-
         BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);
-        taskId = CreateTask(Task_LTGFadeIn, 0);
+        CreateTask(Task_LTGFadeIn, 0);
             
         SetVBlankCallback(VBlankCB_LTG);
         SetMainCallback2(CB2_LTG);
@@ -1675,8 +1784,6 @@ static const s16 sPlateCoords[NUM_PLATES][3] =
 static void CreateGameSprites(void)
 {
     struct Sprite* sprite;
-    static const struct SpriteTemplate* sushiTemplate;
-    u32 sushiSpriteId;
 
     CreateSprite(&sSpriteTemplate_1PBig, 16, 117, 0);
     CreateSprite(&sSpriteTemplate_2CBig, 16, 43, 0);
@@ -1721,13 +1828,26 @@ static void CreateGameSprites(void)
     for (u32 i = 0; i < NUM_PLATES; i++)
     {
         u8 *plateIdPointer = &sLTGData->plateSpriteIds[i];
-        u32 sushiType = Random() % 8;
 
         *plateIdPointer = CreateSprite(&sSpriteTemplate_Plate, sPlateCoords[i][0], sPlateCoords[i][1], 2);
         sprite = &gSprites[*plateIdPointer];
         sTimer = SUSHI_RESPAWN_TIMER;
         sPlateId = i;
         sDirection = sPlateCoords[i][2];
+    }
+}
+
+static void CreateSushiSprites(void)
+{
+    struct Sprite* sprite;
+    static const struct SpriteTemplate* sushiTemplate;
+    u32 sushiSpriteId;
+
+    for (u32 i = 0; i < NUM_PLATES; i++)
+    {
+        u8 *plateIdPointer = &sLTGData->plateSpriteIds[i];
+        sprite = &gSprites[*plateIdPointer];
+        u32 sushiType = Random() % 8;
 
         switch(sushiType)
         {
@@ -1775,6 +1895,8 @@ static void Task_LTGFadeIn(u8 taskId)
     }
 }
 
+#define COUNTDOWN_TIMER 60
+
 static void Task_LTGStart(u8 taskId)
 {
     switch (tState)
@@ -1783,9 +1905,64 @@ static void Task_LTGStart(u8 taskId)
         if (JOY_NEW(A_BUTTON) || JOY_NEW(START_BUTTON))
         {
             HideBg(1);
-            sLTGData->gamePaused = FALSE;
             tState++;
         }
+        break;
+    case 1:
+            sLTGData->goSpriteId = CreateSprite(&sSpriteTemplate_3, 120, 80, 0);
+            tState++;
+        break;
+    case 2:
+        if (tCounter >= COUNTDOWN_TIMER)
+        {
+            FreeSpriteTiles(&gSprites[sLTGData->goSpriteId]);
+            FreeSpriteOamMatrix(&gSprites[sLTGData->goSpriteId]);
+            DestroySprite(&gSprites[sLTGData->goSpriteId]);
+            sLTGData->goSpriteId = CreateSprite(&sSpriteTemplate_2, 120, 80, 0);
+            tCounter = 0;
+            tState++;
+            return;
+        }
+        tCounter++;
+        break;
+    case 3:
+        if (tCounter >= COUNTDOWN_TIMER)
+        {
+            FreeSpriteTiles(&gSprites[sLTGData->goSpriteId]);
+            FreeSpriteOamMatrix(&gSprites[sLTGData->goSpriteId]);
+            DestroySprite(&gSprites[sLTGData->goSpriteId]);
+            sLTGData->goSpriteId = CreateSprite(&sSpriteTemplate_1, 120, 80, 0);
+            tCounter = 0;
+            tState++;
+            return;
+        }
+        tCounter++;
+        break;
+    case 4:
+        if (tCounter >= COUNTDOWN_TIMER)
+        {
+            FreeSpriteTiles(&gSprites[sLTGData->goSpriteId]);
+            FreeSpriteOamMatrix(&gSprites[sLTGData->goSpriteId]);
+            DestroySprite(&gSprites[sLTGData->goSpriteId]);
+            sLTGData->goSpriteId = CreateSprite(&sSpriteTemplate_Go, 120, 80, 0);
+            tCounter = 0;
+            tState++;
+            return;
+        }
+        tCounter++;
+        break;
+    case 5:
+        if (tCounter >= COUNTDOWN_TIMER)
+        {
+            DestroySpriteAndFreeResources(&gSprites[sLTGData->goSpriteId]);
+            sLTGData->goSpriteId = 0;
+            CreateSushiSprites();
+            sLTGData->gamePaused = FALSE;
+            tCounter = 0;
+            gTasks[taskId].func = Task_LTGMain;
+            return;
+        }
+        tCounter++;
         break;
     }
 }
@@ -2071,13 +2248,13 @@ static void CheckForSushi(struct Sprite *sprite)
 
 static const u16 sSushiScores[NUM_DIFF_SUSHI] =
 {
-    [SUSHI_0] =    20 ,
-    [SUSHI_1] =    50 ,
-    [SUSHI_2] =   150 ,
-    [SUSHI_3] =   200 ,
-    [SUSHI_4] =   250 ,
-    [SUSHI_5] =   350 ,
-    [SUSHI_6] =   600 ,
+    [SUSHI_0] =    20,
+    [SUSHI_1] =    50,
+    [SUSHI_2] =   150,
+    [SUSHI_3] =   200,
+    [SUSHI_4] =   250,
+    [SUSHI_5] =   350,
+    [SUSHI_6] =   600,
     [SUSHI_7] =  1000 
 };
 
@@ -2099,7 +2276,7 @@ static void TryApplySushiEffects(struct Sprite *sprite)
     u8 multiplier = 0;
 
     // Turn green
-    if (sSushiType == SUSHI_0 || sSushiType == SUSHI_5 || sSushiType == SUSHI_6)
+    if (sSushiType == SUSHI_0)
     {
         u32 palNum;
 
@@ -2205,7 +2382,7 @@ static const s16 sDiagonalStarts[4][2] =
 #define AREA_RIGHT          167
 #define PIXELS_PER_DIAGONAL 23
 
-#define MAX_WALKING_COUNTER 200
+#define MAX_WALKING_COUNTER 150
 #define MAX_SPICY_COUNTER   10
 
 static void SpriteCB_Player(struct Sprite *sprite)
