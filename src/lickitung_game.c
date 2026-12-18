@@ -22,6 +22,7 @@
 void CB2_InitLickitungGame(void);
 static void CreateGameSprites(void);
 static void Task_LTGFadeIn(u8 taskId);
+static void Task_LTGStart(u8 taskId);
 static void Task_LTGMain(u8 taskId);
 static void SpriteCB_Player(struct Sprite *sprite);
 static void SpriteCB_CPU(struct Sprite *sprite);
@@ -38,6 +39,10 @@ static const u16 gLickitungBG_Pal[] = INCGFX_U16("graphics/lickitung_game/BG.png
 static const u32 gLickitungTableBG_Tilemap[] = INCGFX_U32("graphics/lickitung_game/table_BG.bin", ".smolTM");
 static const u32 gLickitungTableBG_Gfx[] = INCGFX_U32("graphics/lickitung_game/table_BG.png", ".4bpp.smol");
 static const u16 gLickitungTableBG_Pal[] = INCGFX_U16("graphics/lickitung_game/table_BG.png", ".gbapal");
+
+static const u32 gInstructionsBG_Tilemap[] = INCGFX_U32("graphics/lickitung_game/instructions_BG.bin", ".smolTM");
+static const u32 gInstructionsBG_Gfx[] = INCGFX_U32("graphics/lickitung_game/instructions_BG.png", ".4bpp.smol");
+static const u16 gInstructionsBG_Pal[] = INCGFX_U16("graphics/lickitung_game/instructions_BG.png", ".gbapal");
 
 static const u32 sLickitung_Gfx[] = INCGFX_U32("graphics/lickitung_game/lickitung.png", ".4bpp");
 static const u16 sLickitung_Pal[] = INCGFX_U16("graphics/lickitung_game/lickitung.png", ".gbapal");
@@ -91,6 +96,8 @@ struct LTGData
     u8 lickitungSpriteIds[4];
     u8 plateSpriteIds[12];
     u8 scorePlateSpriteIds[4];
+    u8 gamePaused:1;
+    u8 padding1:7;
 };
 
 EWRAM_DATA struct LTGData * sLTGData = NULL;
@@ -114,6 +121,7 @@ EWRAM_DATA struct LTGData * sLTGData = NULL;
 #define NUM_PLATES              12
 #define NUM_DIFF_SUSHI          8
 #define MAX_NUM_SCORE_PLATES    40
+#define SUSHI_RESPAWN_TIMER     350
 
 // Player movement directions
 #define LTG_DIR_IDLE         0
@@ -202,12 +210,21 @@ static const struct WindowTemplate sWindowTemplates[] =
     DUMMY_WIN_TEMPLATE,
 };
 
-static const struct BgTemplate sBgTemplates[3] =
+static const struct BgTemplate sBgTemplates[4] =
 {
     {
         .bg = 0,
         .charBaseIndex = 2,
         .mapBaseIndex = 31,
+        .screenSize = 0,
+        .paletteMode = 0,
+        .priority = 0,
+        .baseTile = 0
+    },
+    {
+        .bg = 1,
+        .charBaseIndex = 2,
+        .mapBaseIndex = 10,
         .screenSize = 0,
         .paletteMode = 0,
         .priority = 0,
@@ -1153,7 +1170,7 @@ static const struct OamData sOam_Indicator =
     .matrixNum = 0,
     .size = SPRITE_SIZE(16x16),
     .tileNum = 0,
-    .priority = 0,
+    .priority = 1,
     .paletteNum = 0,
     .affineParam = 0,
 };
@@ -1187,7 +1204,7 @@ static const struct OamData sOam_BigIndicators =
     .matrixNum = 0,
     .size = SPRITE_SIZE(32x32),
     .tileNum = 0,
-    .priority = 0,
+    .priority = 1,
     .paletteNum = 0,
     .affineParam = 0,
 };
@@ -1592,15 +1609,18 @@ void CB2_InitLickitungGame(void)
 
         DecompressDataWithHeaderVram(gLickitungTableBG_Gfx, (void *)(BG_CHAR_ADDR(0)));
         DecompressDataWithHeaderVram(gLickitungTableBG_Tilemap, (u16*) BG_SCREEN_ADDR(7));
+
+        DecompressDataWithHeaderVram(gInstructionsBG_Gfx, (void *)(BG_CHAR_ADDR(2)));
+        DecompressDataWithHeaderVram(gInstructionsBG_Tilemap, (u16*) BG_SCREEN_ADDR(10));
         gMain.state++;
         break;
     case 4:
         // Load BG palettes
         LoadPalette(gLickitungBG_Pal, BG_PLTT_ID(0), 5 * PLTT_SIZE_4BPP);
+        LoadPalette(gInstructionsBG_Pal, BG_PLTT_ID(5), 8 * PLTT_SIZE_4BPP);
         gMain.state++;
         break;
     case 5:
-        // Allocate data for Amie
         sLTGData = AllocZeroed(sizeof(struct LTGData));
         if (sLTGData == NULL)
         {
@@ -1608,15 +1628,17 @@ void CB2_InitLickitungGame(void)
             return;
         }
 
+        sLTGData->gamePaused = TRUE;
         for (u32 i = 0; i < 4; i++)
             sLTGData->scores[i].lastEatenType = SUSHI_NONE;
 
+        ShowBg(1);
         ShowBg(2);
         ShowBg(3);
         gMain.state++;
         break;
     case 6:
-        // Load sprite palettes and create Amie sprites
+        // Load sprite palettes and create sprites
         LoadSpritePalettes(sSpritePalettes_LTG);
         CreateGameSprites();
         gMain.state++;
@@ -1650,8 +1672,6 @@ static const s16 sPlateCoords[NUM_PLATES][3] =
     [11]= { 156,  18, LTG_DIR_LEFT }
 };
 
-#define SUSHI_RESPAWN_TIMER 350
-
 static void CreateGameSprites(void)
 {
     struct Sprite* sprite;
@@ -1673,28 +1693,28 @@ static void CreateGameSprites(void)
     sLTGData->lickitungSpriteIds[0] = CreateSprite(&sSpriteTemplate_Lickitung1, 90, 100, 1);
     sprite = &gSprites[sLTGData->lickitungSpriteIds[0]];
     sLickitungId = 0;
-    sIndicatorId = CreateSprite(&sSpriteTemplate_Indicator1P, sprite->x, sprite->y - 18, 1);
+    sIndicatorId = CreateSprite(&sSpriteTemplate_Indicator1P, sprite->x, sprite->y - 18, 0);
     sprite = &gSprites[sIndicatorId];
     sLickitungId = sLTGData->lickitungSpriteIds[0];
 
     sLTGData->lickitungSpriteIds[1] = CreateSprite(&sSpriteTemplate_Lickitung2, 90, 60, 1);
     sprite = &gSprites[sLTGData->lickitungSpriteIds[1]];
     sLickitungId = 1;
-    sIndicatorId = CreateSprite(&sSpriteTemplate_Indicator2C, sprite->x, sprite->y - 18, 1);
+    sIndicatorId = CreateSprite(&sSpriteTemplate_Indicator2C, sprite->x, sprite->y - 18, 0);
     sprite = &gSprites[sIndicatorId];
     sLickitungId = sLTGData->lickitungSpriteIds[1];
 
     sLTGData->lickitungSpriteIds[2] = CreateSprite(&sSpriteTemplate_Lickitung3, 150, 60, 1);
     sprite = &gSprites[sLTGData->lickitungSpriteIds[2]];
     sLickitungId = 2;
-    sIndicatorId = CreateSprite(&sSpriteTemplate_Indicator3C, sprite->x, sprite->y - 18, 1);
+    sIndicatorId = CreateSprite(&sSpriteTemplate_Indicator3C, sprite->x, sprite->y - 18, 0);
     sprite = &gSprites[sIndicatorId];
     sLickitungId = sLTGData->lickitungSpriteIds[2];
 
     sLTGData->lickitungSpriteIds[3] = CreateSprite(&sSpriteTemplate_Lickitung4, 150, 100, 1);
     sprite = &gSprites[sLTGData->lickitungSpriteIds[3]];
     sLickitungId = 3;
-    sIndicatorId = CreateSprite(&sSpriteTemplate_Indicator4C, sprite->x, sprite->y - 18, 1);
+    sIndicatorId = CreateSprite(&sSpriteTemplate_Indicator4C, sprite->x, sprite->y - 18, 0);
     sprite = &gSprites[sIndicatorId];
     sLickitungId = sLTGData->lickitungSpriteIds[3];
 
@@ -1750,12 +1770,39 @@ static void Task_LTGFadeIn(u8 taskId)
 {
     //Wait for screen to finish fading in
     if (!gPaletteFade.active)
-        gTasks[taskId].func = Task_LTGMain;
+    {
+        gTasks[taskId].func = Task_LTGStart;
+    }
+}
+
+static void Task_LTGStart(u8 taskId)
+{
+    switch (tState)
+    {
+    case 0:
+        if (JOY_NEW(A_BUTTON) || JOY_NEW(START_BUTTON))
+        {
+            HideBg(1);
+            sLTGData->gamePaused = FALSE;
+            tState++;
+        }
+        break;
+    }
 }
 
 static void Task_LTGMain(u8 taskId)
 {
-
+    if (JOY_NEW(START_BUTTON))
+    {
+        if (sLTGData->gamePaused)
+        {
+            sLTGData->gamePaused = FALSE;
+        }
+        else
+        {
+            sLTGData->gamePaused = TRUE;
+        }
+    }
 }
 
 static u8 GetLickitungDirection(void)
@@ -2163,6 +2210,16 @@ static const s16 sDiagonalStarts[4][2] =
 
 static void SpriteCB_Player(struct Sprite *sprite)
 {
+    if (sLTGData->gamePaused)
+    {
+        sprite->animPaused = TRUE;
+        return;
+    }
+    else
+    {
+        sprite->animPaused = FALSE;
+    }
+
     if (sSpriteState == LICKING)
     {
         if (sprite->animEnded)
@@ -2381,6 +2438,16 @@ static void SpriteCB_Player(struct Sprite *sprite)
 
 static void SpriteCB_CPU(struct Sprite *sprite)
 {
+    if (sLTGData->gamePaused)
+    {
+        sprite->animPaused = TRUE;
+        return;
+    }
+    else
+    {
+        sprite->animPaused = FALSE;
+    }
+        
     if (sSpriteState == LICKING)
     {
         if (sprite->animEnded)
@@ -2671,6 +2738,9 @@ static void SpriteCB_CPU(struct Sprite *sprite)
 
 static void SpriteCB_Plate(struct Sprite *sprite)
 {
+    if (sLTGData->gamePaused)
+        return;
+        
     if (!sPlateSushiId)
     {
         if (sTimer <= 0)
@@ -2797,6 +2867,9 @@ static void SpriteCB_Plate(struct Sprite *sprite)
 
 static void SpriteCB_Sushi(struct Sprite *sprite)
 {
+    if (sLTGData->gamePaused)
+        return;
+        
     if (sDirection)
     {
         switch (sDirection)
@@ -2870,6 +2943,16 @@ static void SpriteCB_Indicator(struct Sprite *sprite)
 
 static void SpriteCB_Tongue(struct Sprite *sprite)
 {
+    if (sLTGData->gamePaused)
+    {
+        sprite->animPaused = TRUE;
+        return;
+    }
+    else
+    {
+        sprite->animPaused = FALSE;
+    }
+        
     if (sCounter == 20)
     {
         CheckForSushi(sprite);
