@@ -8,6 +8,7 @@
 #include "malloc.h"
 #include "math_util.h"
 #include "menu.h"
+#include "overworld.h"
 #include "palette.h"
 #include "random.h"
 #include "scanline_effect.h"
@@ -93,6 +94,14 @@ static const u16 sGo_Pal[] = INCGFX_U16("graphics/lickitung_game/go.png", ".gbap
 
 static const u32 sPaused_Gfx[] = INCGFX_U32("graphics/lickitung_game/paused.png", ".4bpp");
 
+static const u32 sWins_Gfx[] = INCGFX_U32("graphics/lickitung_game/wins.png", ".4bpp");
+static const u16 sWins_Pal[] = INCGFX_U16("graphics/lickitung_game/wins.png", ".gbapal");
+
+static const u32 s1PBiggest_Gfx[] = INCGFX_U32("graphics/lickitung_game/1p_biggest.png", ".4bpp");
+static const u32 s2CBiggest_Gfx[] = INCGFX_U32("graphics/lickitung_game/2c_biggest.png", ".4bpp");
+static const u32 s3CBiggest_Gfx[] = INCGFX_U32("graphics/lickitung_game/3c_biggest.png", ".4bpp");
+static const u32 s4CBiggest_Gfx[] = INCGFX_U32("graphics/lickitung_game/4c_biggest.png", ".4bpp");
+
 struct LickitungScore
 {
     u16 total;
@@ -128,6 +137,7 @@ EWRAM_DATA struct LTGData * sLTGData = NULL;
 #define TAG_LTG_TONGUE      0x2009
 #define TAG_LTG_MULTIPLIER  0x200A
 #define TAG_LTG_GO          0x200B
+#define TAG_LTG_WINS        0x200C
 
 #define HITBOX_RADIUS   12
 
@@ -496,6 +506,31 @@ static const struct SpriteFrameImage sPicTable_Go[] =
 static const struct SpriteFrameImage sPicTable_Paused[] =
 {
     LTG_FRAME(sPaused_Gfx, 0, 8, 4),
+};
+
+static const struct SpriteFrameImage sPicTable_Wins[] =
+{
+    LTG_FRAME(sWins_Gfx, 0, 8, 4),
+};
+
+static const struct SpriteFrameImage sPicTable_1PBiggest[] =
+{
+    LTG_FRAME(s1PBiggest_Gfx, 0, 4, 4),
+};
+
+static const struct SpriteFrameImage sPicTable_2CBiggest[] =
+{
+    LTG_FRAME(s2CBiggest_Gfx, 0, 4, 4),
+};
+
+static const struct SpriteFrameImage sPicTable_3CBiggest[] =
+{
+    LTG_FRAME(s3CBiggest_Gfx, 0, 4, 4),
+};
+
+static const struct SpriteFrameImage sPicTable_4CBiggest[] =
+{
+    LTG_FRAME(s4CBiggest_Gfx, 0, 4, 4),
 };
 
 static const union AnimCmd sAnim_Normal[] =
@@ -1316,6 +1351,23 @@ static const struct OamData sOam_Go =
     .affineParam = 0,
 };
 
+static const struct OamData sOam_BiggestIndicators =
+{
+    .y = DISPLAY_HEIGHT,
+    .affineMode = ST_OAM_AFFINE_OFF,
+    .objMode = ST_OAM_OBJ_NORMAL,
+    .mosaic = FALSE,
+    .bpp = ST_OAM_4BPP,
+    .shape = SPRITE_SHAPE(32x32),
+    .x = 0,
+    .matrixNum = 0,
+    .size = SPRITE_SIZE(32x32),
+    .tileNum = 0,
+    .priority = 0,
+    .paletteNum = 0,
+    .affineParam = 0,
+};
+
 static const struct SpriteTemplate sSpriteTemplate_Lickitung1 =
 {
     .tileTag = TAG_NONE,
@@ -1635,6 +1687,61 @@ static const struct SpriteTemplate sSpriteTemplate_Paused =
     .callback = SpriteCallbackDummy
 };
 
+static const struct SpriteTemplate sSpriteTemplate_Wins =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_LTG_WINS,
+    .oam = &sOam_ScorePlates,
+    .anims = sAnims_Paused,
+    .images = sPicTable_Wins,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCallbackDummy
+};
+
+static const struct SpriteTemplate sSpriteTemplate_1PBiggest =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_LTG_INDICATORS,
+    .oam = &sOam_BiggestIndicators,
+    .anims = sAnims_Indicator,
+    .images = sPicTable_1PBiggest,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCallbackDummy
+};
+
+static const struct SpriteTemplate sSpriteTemplate_2CBiggest =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_LTG_INDICATORS,
+    .oam = &sOam_BiggestIndicators,
+    .anims = sAnims_Indicator,
+    .images = sPicTable_2CBiggest,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCallbackDummy
+};
+
+static const struct SpriteTemplate sSpriteTemplate_3CBiggest =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_LTG_INDICATORS,
+    .oam = &sOam_BiggestIndicators,
+    .anims = sAnims_Indicator,
+    .images = sPicTable_3CBiggest,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCallbackDummy
+};
+
+static const struct SpriteTemplate sSpriteTemplate_4CBiggest =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_LTG_INDICATORS,
+    .oam = &sOam_BiggestIndicators,
+    .anims = sAnims_Indicator,
+    .images = sPicTable_4CBiggest,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCallbackDummy
+};
+
 static const struct SpritePalette sSpritePalettes_LTG[] =
 {
     {
@@ -1684,6 +1791,10 @@ static const struct SpritePalette sSpritePalettes_LTG[] =
     {
         .data = sGo_Pal,
         .tag = TAG_LTG_GO
+    },
+    {
+        .data = sWins_Pal,
+        .tag = TAG_LTG_WINS
     },
     {NULL},
 };
@@ -1896,6 +2007,28 @@ static void CreateGameSprites(void)
     }
 }
 
+static u32 GetRandomSushiType(void)
+{
+    u32 random = Random() % 100;
+    
+    if (random < 30)
+        return SUSHI_0;
+    else if (random < 45)
+        return SUSHI_1;
+    else if (random < 55)
+        return SUSHI_2;
+    else if (random < 65)
+        return SUSHI_3;
+    else if (random < 75)
+        return SUSHI_4;
+    else if (random < 85)
+        return SUSHI_5;
+    else if (random < 95)
+        return SUSHI_6;
+    else
+        return SUSHI_7;
+}
+
 static void CreateSushiSprites(void)
 {
     struct Sprite* sprite;
@@ -1906,7 +2039,7 @@ static void CreateSushiSprites(void)
     {
         u8 *plateIdPointer = &sLTGData->plateSpriteIds[i];
         sprite = &gSprites[*plateIdPointer];
-        u32 sushiType = Random() % 8;
+        u32 sushiType = GetRandomSushiType();
 
         switch(sushiType)
         {
@@ -2043,7 +2176,25 @@ static void Task_LTGStart(u8 taskId)
     }
 }
 
-static const u8 sText_Score[] = _("Score");
+static u32 CalculateHighestScore(void)
+{
+    u32 highestScore1, highestScore2;
+            
+    if (sLTGData->scores[0].total > sLTGData->scores[1].total)
+        highestScore1 = 0;
+    else
+        highestScore1 = 1;
+
+    if (sLTGData->scores[2].total > sLTGData->scores[3].total)
+        highestScore2 = 2;
+    else
+        highestScore2 = 3;
+
+    if (sLTGData->scores[highestScore1].total > sLTGData->scores[highestScore2].total)
+        return highestScore1;
+    else
+        return highestScore2;
+}
 
 static void Task_LTGMain(u8 taskId)
 {
@@ -2103,6 +2254,55 @@ static void Task_LTGMain(u8 taskId)
 
         break;
     case 1:
+        if (tCounter >= 120)
+        {
+            u32 highestScore = CalculateHighestScore();
+
+            if (highestScore == 0)
+                PlayFanfare(FANFARE_SLOTS_WIN);
+            else
+                PlayFanfare(FANFARE_TOO_BAD);
+
+            switch (highestScore)
+            {
+            case 0:
+                CreateSprite(&sSpriteTemplate_1PBiggest, 90, 80, 0);
+                break;
+            case 1:
+                CreateSprite(&sSpriteTemplate_2CBiggest, 90, 80, 0);
+                break;
+            case 2:
+                CreateSprite(&sSpriteTemplate_3CBiggest, 90, 80, 0);
+                break;
+            case 3:
+                CreateSprite(&sSpriteTemplate_4CBiggest, 90, 80, 0);
+                break;
+            }
+
+            CreateSprite(&sSpriteTemplate_Wins, 140, 80, 0);
+
+            tState++;
+            return;
+        }
+
+        tCounter++;
+        break;
+    case 2:
+        if (JOY_NEW(A_BUTTON) || JOY_NEW(B_BUTTON) || JOY_NEW(START_BUTTON))
+        {
+            BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
+            tState++;
+            return;
+        }
+        break;
+    case 3:
+        if (!gPaletteFade.active)
+        {
+            PlayBGM(GetCurrLocationDefaultMusic());
+            SetMainCallback2(CB2_ReturnToFieldContinueScript);
+            DestroyTask(taskId);
+            return;
+        }
         break;
     }
 }
@@ -3049,7 +3249,7 @@ static void SpriteCB_Plate(struct Sprite *sprite)
         {
             static const struct SpriteTemplate* sushiTemplate;
             struct Sprite *sushiSprite;
-            u32 sushiType = Random() % 8;
+            u32 sushiType = GetRandomSushiType();
 
             switch(sushiType)
             {
