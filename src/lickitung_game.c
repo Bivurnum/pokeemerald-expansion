@@ -1757,6 +1757,7 @@ void CB2_InitLickitungGame(void)
     case 7:
         // Start fade in
         BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);
+        PlayBGM(MUS_TRICK_HOUSE);
         CreateTask(Task_LTGFadeIn, 0);
             
         SetVBlankCallback(VBlankCB_LTG);
@@ -1913,6 +1914,10 @@ static void Task_LTGStart(u8 taskId)
             tState++;
         break;
     case 2:
+        if (tCounter == 16)
+        {
+            PlaySE(SE_BALL_BOUNCE_1);
+        }
         if (tCounter >= COUNTDOWN_TIMER)
         {
             FreeSpriteTiles(&gSprites[sLTGData->goSpriteId]);
@@ -1926,6 +1931,10 @@ static void Task_LTGStart(u8 taskId)
         tCounter++;
         break;
     case 3:
+        if (tCounter == 16)
+        {
+            PlaySE(SE_BALL_BOUNCE_1);
+        }
         if (tCounter >= COUNTDOWN_TIMER)
         {
             FreeSpriteTiles(&gSprites[sLTGData->goSpriteId]);
@@ -1939,6 +1948,10 @@ static void Task_LTGStart(u8 taskId)
         tCounter++;
         break;
     case 4:
+        if (tCounter == 16)
+        {
+            PlaySE(SE_BALL_BOUNCE_1);
+        }
         if (tCounter >= COUNTDOWN_TIMER)
         {
             FreeSpriteTiles(&gSprites[sLTGData->goSpriteId]);
@@ -1952,6 +1965,10 @@ static void Task_LTGStart(u8 taskId)
         tCounter++;
         break;
     case 5:
+        if (tCounter == 16)
+        {
+            PlaySE(SE_PIN);
+        }
         if (tCounter >= COUNTDOWN_TIMER)
         {
             DestroySpriteAndFreeResources(&gSprites[sLTGData->goSpriteId]);
