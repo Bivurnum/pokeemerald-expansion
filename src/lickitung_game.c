@@ -7,12 +7,15 @@
 #include "main.h"
 #include "malloc.h"
 #include "math_util.h"
+#include "menu.h"
 #include "palette.h"
 #include "random.h"
 #include "scanline_effect.h"
 #include "sound.h"
 #include "sprite.h"
+#include "string_util.h"
 #include "task.h"
+#include "text_window.h"
 #include "trainer_pokemon_sprites.h"
 #include "text.h"
 #include "window.h"
@@ -132,6 +135,8 @@ EWRAM_DATA struct LTGData * sLTGData = NULL;
 #define NUM_DIFF_SUSHI          8
 #define MAX_NUM_SCORE_PLATES    40
 #define SUSHI_RESPAWN_TIMER     350
+#define COUNTDOWN_TIMER         60
+#define GAME_TIMER              3600
 
 // Player movement directions
 #define LTG_DIR_IDLE         0
@@ -211,12 +216,39 @@ static const struct WindowTemplate sWindowTemplates[] =
 {
     {
         .bg = 0,
-        .tilemapLeft = 5,
-        .tilemapTop = 17,
-        .width = 24,
+        .tilemapLeft = 1,
+        .tilemapTop = 11,
+        .width = 5,
         .height = 2,
         .paletteNum = 14,
         .baseBlock = 0x0200
+    },
+    {
+        .bg = 0,
+        .tilemapLeft = 1,
+        .tilemapTop = 6,
+        .width = 5,
+        .height = 2,
+        .paletteNum = 14,
+        .baseBlock = 0x0230
+    },
+    {
+        .bg = 0,
+        .tilemapLeft = 24,
+        .tilemapTop = 6,
+        .width = 5,
+        .height = 2,
+        .paletteNum = 14,
+        .baseBlock = 0x0260
+    },
+    {
+        .bg = 0,
+        .tilemapLeft = 24,
+        .tilemapTop = 11,
+        .width = 5,
+        .height = 2,
+        .paletteNum = 14,
+        .baseBlock = 0x0290
     },
     DUMMY_WIN_TEMPLATE,
 };
@@ -1681,6 +1713,7 @@ static void CB2_LTG(void)
     RunTasks();
     AnimateSprites();
     BuildOamBuffer();
+    DoScheduledBgTilemapCopiesToVram();
     UpdatePaletteFade();
 }
 
@@ -1752,6 +1785,8 @@ void CB2_InitLickitungGame(void)
         // Load BG palettes
         LoadPalette(gLickitungBG_Pal, BG_PLTT_ID(0), 5 * PLTT_SIZE_4BPP);
         LoadPalette(gInstructionsBG_Pal, BG_PLTT_ID(5), 8 * PLTT_SIZE_4BPP);
+        LoadUserWindowBorderGfx(0, 0x2A8, BG_PLTT_ID(13));
+        LoadPalette(GetOverworldTextboxPalettePtr(), BG_PLTT_ID(14), PLTT_SIZE_4BPP);
         gMain.state++;
         break;
     case 5:
@@ -1809,10 +1844,10 @@ static void CreateGameSprites(void)
 {
     struct Sprite* sprite;
 
-    CreateSprite(&sSpriteTemplate_1PBig, 16, 117, 0);
-    CreateSprite(&sSpriteTemplate_2CBig, 16, 43, 0);
-    CreateSprite(&sSpriteTemplate_3CBig, 224, 43, 0);
-    CreateSprite(&sSpriteTemplate_4CBig, 224, 117, 0);
+    CreateSprite(&sSpriteTemplate_1PBig, 16, 113, 0);
+    CreateSprite(&sSpriteTemplate_2CBig, 16, 41, 0);
+    CreateSprite(&sSpriteTemplate_3CBig, 224, 41, 0);
+    CreateSprite(&sSpriteTemplate_4CBig, 224, 113, 0);
 
     sLTGData->scorePlateSpriteIds[0] = CreateSprite(&sSpriteTemplate_ScorePlates, 32, 144, 1);
     sLTGData->scorePlateSpriteIds[1] = CreateSprite(&sSpriteTemplate_ScorePlates, 32, 16, 1);
@@ -1919,8 +1954,6 @@ static void Task_LTGFadeIn(u8 taskId)
     }
 }
 
-#define COUNTDOWN_TIMER 60
-
 static void Task_LTGStart(u8 taskId)
 {
     switch (tState)
@@ -2001,6 +2034,7 @@ static void Task_LTGStart(u8 taskId)
             CreateSushiSprites();
             sLTGData->gamePaused = FALSE;
             tCounter = 0;
+            tState = 0;
             gTasks[taskId].func = Task_LTGMain;
             return;
         }
@@ -2009,23 +2043,67 @@ static void Task_LTGStart(u8 taskId)
     }
 }
 
+static const u8 sText_Score[] = _("Score");
+
 static void Task_LTGMain(u8 taskId)
 {
-    if (JOY_NEW(START_BUTTON))
+    switch (tState)
     {
-        if (sLTGData->gamePaused)
+    case 0:
+        if (JOY_NEW(START_BUTTON))
         {
-            FreeSpriteTiles(&gSprites[sLTGData->goPausedSpriteId]);
-            FreeSpriteOamMatrix(&gSprites[sLTGData->goPausedSpriteId]);
-            DestroySprite(&gSprites[sLTGData->goPausedSpriteId]);
-            sLTGData->goPausedSpriteId = 0;
-            sLTGData->gamePaused = FALSE;
+            if (sLTGData->gamePaused)
+            {
+                FreeSpriteTiles(&gSprites[sLTGData->goPausedSpriteId]);
+                FreeSpriteOamMatrix(&gSprites[sLTGData->goPausedSpriteId]);
+                DestroySprite(&gSprites[sLTGData->goPausedSpriteId]);
+                sLTGData->goPausedSpriteId = 0;
+                sLTGData->gamePaused = FALSE;
+            }
+            else
+            {
+                sLTGData->goPausedSpriteId = CreateSprite(&sSpriteTemplate_Paused, 120, 80, 0);
+                sLTGData->gamePaused = TRUE;
+            }
         }
-        else
+
+        if (tCounter == GAME_TIMER - 60 || tCounter == GAME_TIMER - 120 || tCounter == GAME_TIMER - 180)
+            PlaySE(SE_BALL_BOUNCE_1);
+
+        if (tCounter >= GAME_TIMER)
         {
-            sLTGData->goPausedSpriteId = CreateSprite(&sSpriteTemplate_Paused, 120, 80, 0);
+            ShowBg(0);
+            
+            ConvertIntToDecimalStringN(gStringVar1, sLTGData->scores[0].total, STR_CONV_MODE_LEFT_ALIGN, 5);
+            DrawStdFrameWithCustomTileAndPalette(0, FALSE, 0x2A8, 13);
+            AddTextPrinterParameterized(0, FONT_NORMAL, gStringVar1, 0, 1, 0, NULL);
+            
+            ConvertIntToDecimalStringN(gStringVar2, sLTGData->scores[1].total, STR_CONV_MODE_LEFT_ALIGN, 5);
+            DrawStdFrameWithCustomTileAndPalette(1, FALSE, 0x2A8, 13);
+            AddTextPrinterParameterized(1, FONT_NORMAL, gStringVar2, 0, 1, 0, NULL);
+            
+            ConvertIntToDecimalStringN(gStringVar3, sLTGData->scores[2].total, STR_CONV_MODE_LEFT_ALIGN, 5);
+            DrawStdFrameWithCustomTileAndPalette(2, FALSE, 0x2A8, 13);
+            AddTextPrinterParameterized(2, FONT_NORMAL, gStringVar3, 0, 1, 0, NULL);
+            
+            ConvertIntToDecimalStringN(gStringVar4, sLTGData->scores[3].total, STR_CONV_MODE_LEFT_ALIGN, 5);
+            DrawStdFrameWithCustomTileAndPalette(3, FALSE, 0x2A8, 13);
+            AddTextPrinterParameterized(3, FONT_NORMAL, gStringVar4, 0, 1, 0, NULL);
+
+            ScheduleBgCopyTilemapToVram(0);
+            PlaySE(SE_BANG);
             sLTGData->gamePaused = TRUE;
+            tCounter = 0;
+            tState++;
+            return;
         }
+
+        if (!sLTGData->gamePaused)
+            tCounter++;
+
+        break;
+    case 1:
+        break;
     }
 }
 
