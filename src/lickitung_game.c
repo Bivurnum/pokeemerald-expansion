@@ -88,6 +88,8 @@ static const u32 s1_Gfx[] = INCGFX_U32("graphics/lickitung_game/1.png", ".4bpp")
 static const u32 sGo_Gfx[] = INCGFX_U32("graphics/lickitung_game/go.png", ".4bpp");
 static const u16 sGo_Pal[] = INCGFX_U16("graphics/lickitung_game/go.png", ".gbapal");
 
+static const u32 sPaused_Gfx[] = INCGFX_U32("graphics/lickitung_game/paused.png", ".4bpp");
+
 struct LickitungScore
 {
     u16 total;
@@ -102,7 +104,7 @@ struct LTGData
     u8 lickitungSpriteIds[4];
     u8 plateSpriteIds[12];
     u8 scorePlateSpriteIds[4];
-    u8 goSpriteId;
+    u8 goPausedSpriteId;
     u8 gamePaused:1;
     u8 padding1:7;
 };
@@ -459,6 +461,11 @@ static const struct SpriteFrameImage sPicTable_Go[] =
     LTG_FRAME(sGo_Gfx, 0, 4, 4),
 };
 
+static const struct SpriteFrameImage sPicTable_Paused[] =
+{
+    LTG_FRAME(sPaused_Gfx, 0, 8, 4),
+};
+
 static const union AnimCmd sAnim_Normal[] =
 {
     ANIMCMD_FRAME(.imageValue = 0, .duration = 16),
@@ -761,6 +768,11 @@ static const union AnimCmd * const sAnims_Indicator[] =
 };
 
 static const union AnimCmd * const sAnims_Go[] =
+{
+    sAnim_Normal,
+};
+
+static const union AnimCmd * const sAnims_Paused[] =
 {
     sAnim_Normal,
 };
@@ -1580,6 +1592,17 @@ static const struct SpriteTemplate sSpriteTemplate_Go =
     .callback = SpriteCallbackDummy
 };
 
+static const struct SpriteTemplate sSpriteTemplate_Paused =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_LTG_GO,
+    .oam = &sOam_ScorePlates,
+    .anims = sAnims_Paused,
+    .images = sPicTable_Paused,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCallbackDummy
+};
+
 static const struct SpritePalette sSpritePalettes_LTG[] =
 {
     {
@@ -1910,7 +1933,7 @@ static void Task_LTGStart(u8 taskId)
         }
         break;
     case 1:
-            sLTGData->goSpriteId = CreateSprite(&sSpriteTemplate_3, 120, 80, 0);
+            sLTGData->goPausedSpriteId = CreateSprite(&sSpriteTemplate_3, 120, 80, 0);
             tState++;
         break;
     case 2:
@@ -1920,10 +1943,10 @@ static void Task_LTGStart(u8 taskId)
         }
         if (tCounter >= COUNTDOWN_TIMER)
         {
-            FreeSpriteTiles(&gSprites[sLTGData->goSpriteId]);
-            FreeSpriteOamMatrix(&gSprites[sLTGData->goSpriteId]);
-            DestroySprite(&gSprites[sLTGData->goSpriteId]);
-            sLTGData->goSpriteId = CreateSprite(&sSpriteTemplate_2, 120, 80, 0);
+            FreeSpriteTiles(&gSprites[sLTGData->goPausedSpriteId]);
+            FreeSpriteOamMatrix(&gSprites[sLTGData->goPausedSpriteId]);
+            DestroySprite(&gSprites[sLTGData->goPausedSpriteId]);
+            sLTGData->goPausedSpriteId = CreateSprite(&sSpriteTemplate_2, 120, 80, 0);
             tCounter = 0;
             tState++;
             return;
@@ -1937,10 +1960,10 @@ static void Task_LTGStart(u8 taskId)
         }
         if (tCounter >= COUNTDOWN_TIMER)
         {
-            FreeSpriteTiles(&gSprites[sLTGData->goSpriteId]);
-            FreeSpriteOamMatrix(&gSprites[sLTGData->goSpriteId]);
-            DestroySprite(&gSprites[sLTGData->goSpriteId]);
-            sLTGData->goSpriteId = CreateSprite(&sSpriteTemplate_1, 120, 80, 0);
+            FreeSpriteTiles(&gSprites[sLTGData->goPausedSpriteId]);
+            FreeSpriteOamMatrix(&gSprites[sLTGData->goPausedSpriteId]);
+            DestroySprite(&gSprites[sLTGData->goPausedSpriteId]);
+            sLTGData->goPausedSpriteId = CreateSprite(&sSpriteTemplate_1, 120, 80, 0);
             tCounter = 0;
             tState++;
             return;
@@ -1954,10 +1977,10 @@ static void Task_LTGStart(u8 taskId)
         }
         if (tCounter >= COUNTDOWN_TIMER)
         {
-            FreeSpriteTiles(&gSprites[sLTGData->goSpriteId]);
-            FreeSpriteOamMatrix(&gSprites[sLTGData->goSpriteId]);
-            DestroySprite(&gSprites[sLTGData->goSpriteId]);
-            sLTGData->goSpriteId = CreateSprite(&sSpriteTemplate_Go, 120, 80, 0);
+            FreeSpriteTiles(&gSprites[sLTGData->goPausedSpriteId]);
+            FreeSpriteOamMatrix(&gSprites[sLTGData->goPausedSpriteId]);
+            DestroySprite(&gSprites[sLTGData->goPausedSpriteId]);
+            sLTGData->goPausedSpriteId = CreateSprite(&sSpriteTemplate_Go, 120, 80, 0);
             tCounter = 0;
             tState++;
             return;
@@ -1971,8 +1994,10 @@ static void Task_LTGStart(u8 taskId)
         }
         if (tCounter >= COUNTDOWN_TIMER)
         {
-            DestroySpriteAndFreeResources(&gSprites[sLTGData->goSpriteId]);
-            sLTGData->goSpriteId = 0;
+            FreeSpriteTiles(&gSprites[sLTGData->goPausedSpriteId]);
+            FreeSpriteOamMatrix(&gSprites[sLTGData->goPausedSpriteId]);
+            DestroySprite(&gSprites[sLTGData->goPausedSpriteId]);
+            sLTGData->goPausedSpriteId = 0;
             CreateSushiSprites();
             sLTGData->gamePaused = FALSE;
             tCounter = 0;
@@ -1990,10 +2015,15 @@ static void Task_LTGMain(u8 taskId)
     {
         if (sLTGData->gamePaused)
         {
+            FreeSpriteTiles(&gSprites[sLTGData->goPausedSpriteId]);
+            FreeSpriteOamMatrix(&gSprites[sLTGData->goPausedSpriteId]);
+            DestroySprite(&gSprites[sLTGData->goPausedSpriteId]);
+            sLTGData->goPausedSpriteId = 0;
             sLTGData->gamePaused = FALSE;
         }
         else
         {
+            sLTGData->goPausedSpriteId = CreateSprite(&sSpriteTemplate_Paused, 120, 80, 0);
             sLTGData->gamePaused = TRUE;
         }
     }
