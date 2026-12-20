@@ -106,6 +106,8 @@ static const u32 s2CBiggest_Gfx[] = INCGFX_U32("graphics/lickitung_game/2c_bigge
 static const u32 s3CBiggest_Gfx[] = INCGFX_U32("graphics/lickitung_game/3c_biggest.png", ".4bpp");
 static const u32 s4CBiggest_Gfx[] = INCGFX_U32("graphics/lickitung_game/4c_biggest.png", ".4bpp");
 
+static const u32 sMoney_Gfx[] = INCGFX_U32("graphics/lickitung_game/money.png", ".4bpp");
+
 struct LickitungScore
 {
     u16 total;
@@ -150,7 +152,7 @@ EWRAM_DATA struct LTGData * sLTGData = NULL;
 #define MAX_NUM_SCORE_PLATES    40
 #define SUSHI_RESPAWN_TIMER     350
 #define COUNTDOWN_TIMER         60
-#define GAME_TIMER              1000//3600 // One minute
+#define GAME_TIMER              3600 // One minute
 
 // Player movement directions
 #define LTG_DIR_IDLE         0
@@ -535,6 +537,11 @@ static const struct SpriteFrameImage sPicTable_3CBiggest[] =
 static const struct SpriteFrameImage sPicTable_4CBiggest[] =
 {
     LTG_FRAME(s4CBiggest_Gfx, 0, 4, 4),
+};
+
+static const struct SpriteFrameImage sPicTable_Money[] =
+{
+    LTG_FRAME(sMoney_Gfx, 0, 2, 2),
 };
 
 static const union AnimCmd sAnim_Normal[] =
@@ -1372,6 +1379,23 @@ static const struct OamData sOam_BiggestIndicators =
     .affineParam = 0,
 };
 
+static const struct OamData sOam_Money =
+{
+    .y = DISPLAY_HEIGHT,
+    .affineMode = ST_OAM_AFFINE_OFF,
+    .objMode = ST_OAM_OBJ_NORMAL,
+    .mosaic = FALSE,
+    .bpp = ST_OAM_4BPP,
+    .shape = SPRITE_SHAPE(16x16),
+    .x = 0,
+    .matrixNum = 0,
+    .size = SPRITE_SIZE(16x16),
+    .tileNum = 0,
+    .priority = 0,
+    .paletteNum = 0,
+    .affineParam = 0,
+};
+
 static const struct SpriteTemplate sSpriteTemplate_Lickitung1 =
 {
     .tileTag = TAG_NONE,
@@ -1742,6 +1766,17 @@ static const struct SpriteTemplate sSpriteTemplate_4CBiggest =
     .oam = &sOam_BiggestIndicators,
     .anims = sAnims_Indicator,
     .images = sPicTable_4CBiggest,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCallbackDummy
+};
+
+static const struct SpriteTemplate sSpriteTemplate_Money =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_LTG_INDICATORS,
+    .oam = &sOam_Money,
+    .anims = sAnims_Indicator,
+    .images = sPicTable_Money,
     .affineAnims = gDummySpriteAffineAnimTable,
     .callback = SpriteCallbackDummy
 };
@@ -2228,6 +2263,11 @@ static void Task_LTGMain(u8 taskId)
         if (tCounter >= GAME_TIMER)
         {
             ShowBg(0);
+
+            CreateSprite(&sSpriteTemplate_Money, 53, 44, 0);
+            CreateSprite(&sSpriteTemplate_Money, 53, 84, 0);
+            CreateSprite(&sSpriteTemplate_Money, 188, 44, 0);
+            CreateSprite(&sSpriteTemplate_Money, 188, 84, 0);
             
             ConvertIntToDecimalStringN(gStringVar1, sLTGData->scores[0].total, STR_CONV_MODE_LEFT_ALIGN, 5);
             DrawStdFrameWithCustomTileAndPalette(0, FALSE, 0x2A8, 13);
