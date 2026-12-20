@@ -2318,20 +2318,20 @@ static void Task_LTGMain(u8 taskId)
             switch (highestScore)
             {
             case 0:
-                CreateSprite(&sSpriteTemplate_1PBiggest, 90, 80, 0);
+                CreateSprite(&sSpriteTemplate_1PBiggest, 88, 80, 0);
                 break;
             case 1:
-                CreateSprite(&sSpriteTemplate_2CBiggest, 90, 80, 0);
+                CreateSprite(&sSpriteTemplate_2CBiggest, 88, 80, 0);
                 break;
             case 2:
-                CreateSprite(&sSpriteTemplate_3CBiggest, 90, 80, 0);
+                CreateSprite(&sSpriteTemplate_3CBiggest, 88, 80, 0);
                 break;
             case 3:
-                CreateSprite(&sSpriteTemplate_4CBiggest, 90, 80, 0);
+                CreateSprite(&sSpriteTemplate_4CBiggest, 88, 80, 0);
                 break;
             }
 
-            CreateSprite(&sSpriteTemplate_Wins, 140, 80, 0);
+            CreateSprite(&sSpriteTemplate_Wins, 138, 80, 0);
 
             tState++;
             return;
