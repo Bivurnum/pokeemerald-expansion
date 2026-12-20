@@ -2759,7 +2759,7 @@ static const s16 sDiagonalStarts[4][2] =
 #define AREA_RIGHT          167
 #define PIXELS_PER_DIAGONAL 23
 
-#define MAX_WALKING_COUNTER 150
+#define MAX_WALKING_COUNTER 200
 #define MAX_SPICY_COUNTER   10
 
 static void SpriteCB_Player(struct Sprite *sprite)
@@ -2834,6 +2834,20 @@ static void SpriteCB_Player(struct Sprite *sprite)
         if (sCounter % 2 == 0 || sIsSpicy)
             sprite->y++;
 
+        for (u32 i = 0; i < 4; i++)
+        {
+            if (i == sLickitungId)
+                continue;
+
+            struct Sprite *sprite2 = &gSprites[sLTGData->lickitungSpriteIds[i]];
+
+            if (sprite->x < sprite2->x + HITBOX_RADIUS && sprite->x > sprite2->x - HITBOX_RADIUS)
+            {
+                if (sprite->y < sprite2->y + HITBOX_RADIUS && sprite->y > sprite2->y - HITBOX_RADIUS)
+                    sprite->y = sprite2->y - HITBOX_RADIUS;
+            }
+        }
+
         if (sprite->x < sDiagonalStarts[LTG_BOTTOM_LEFT][DIAG_X] + PIXELS_PER_DIAGONAL)
         {
             if (sprite->y >= sDiagonalStarts[LTG_BOTTOM_LEFT][DIAG_Y] + (sprite->x - sDiagonalStarts[LTG_BOTTOM_LEFT][DIAG_X]))
@@ -2853,6 +2867,12 @@ static void SpriteCB_Player(struct Sprite *sprite)
         
         if (sprite->x > AREA_RIGHT)
             sprite->x = AREA_RIGHT;
+    }
+
+    if ((!sIsSpicy && (JOY_HELD(DPAD_LEFT) || JOY_NEW(DPAD_LEFT))) || (sIsSpicy && sDirection & LTG_DIR_LEFT))
+    {
+        if (sCounter % 2 == 0 || sIsSpicy)
+            sprite->x--;
 
         for (u32 i = 0; i < 4; i++)
         {
@@ -2864,15 +2884,9 @@ static void SpriteCB_Player(struct Sprite *sprite)
             if (sprite->x < sprite2->x + HITBOX_RADIUS && sprite->x > sprite2->x - HITBOX_RADIUS)
             {
                 if (sprite->y < sprite2->y + HITBOX_RADIUS && sprite->y > sprite2->y - HITBOX_RADIUS)
-                    sprite->y = sprite2->y - HITBOX_RADIUS;
+                    sprite->x = sprite2->x + HITBOX_RADIUS;
             }
         }
-    }
-
-    if ((!sIsSpicy && (JOY_HELD(DPAD_LEFT) || JOY_NEW(DPAD_LEFT))) || (sIsSpicy && sDirection & LTG_DIR_LEFT))
-    {
-        if (sCounter % 2 == 0 || sIsSpicy)
-            sprite->x--;
 
         if (sprite->y < sDiagonalStarts[LTG_TOP_LEFT][DIAG_Y])
         {
@@ -2893,6 +2907,12 @@ static void SpriteCB_Player(struct Sprite *sprite)
 
         if (sprite->y < AREA_TOP)
             sprite->y = AREA_TOP;
+    }
+
+    if ((!sIsSpicy && (JOY_HELD(DPAD_RIGHT) || JOY_NEW(DPAD_RIGHT))) || (sIsSpicy && sDirection & LTG_DIR_RIGHT))
+    {
+        if (sCounter % 2 == 0 || sIsSpicy)
+            sprite->x++;
 
         for (u32 i = 0; i < 4; i++)
         {
@@ -2904,15 +2924,9 @@ static void SpriteCB_Player(struct Sprite *sprite)
             if (sprite->x < sprite2->x + HITBOX_RADIUS && sprite->x > sprite2->x - HITBOX_RADIUS)
             {
                 if (sprite->y < sprite2->y + HITBOX_RADIUS && sprite->y > sprite2->y - HITBOX_RADIUS)
-                    sprite->x = sprite2->x + HITBOX_RADIUS;
+                    sprite->x = sprite2->x - HITBOX_RADIUS;
             }
         }
-    }
-
-    if ((!sIsSpicy && (JOY_HELD(DPAD_RIGHT) || JOY_NEW(DPAD_RIGHT))) || (sIsSpicy && sDirection & LTG_DIR_RIGHT))
-    {
-        if (sCounter % 2 == 0 || sIsSpicy)
-            sprite->x++;
 
         if (sprite->y < sDiagonalStarts[LTG_TOP_RIGHT][DIAG_Y])
         {
@@ -2935,6 +2949,11 @@ static void SpriteCB_Player(struct Sprite *sprite)
             sprite->y = AREA_TOP;
     }
 
+    if ((!sIsSpicy && (JOY_HELD(DPAD_UP) || JOY_NEW(DPAD_UP))) || (sIsSpicy && sDirection & LTG_DIR_UP))
+    {
+        if (sCounter % 2 == 0 || sIsSpicy)
+            sprite->y--;
+
         for (u32 i = 0; i < 4; i++)
         {
             if (i == sLickitungId)
@@ -2945,14 +2964,9 @@ static void SpriteCB_Player(struct Sprite *sprite)
             if (sprite->x < sprite2->x + HITBOX_RADIUS && sprite->x > sprite2->x - HITBOX_RADIUS)
             {
                 if (sprite->y < sprite2->y + HITBOX_RADIUS && sprite->y > sprite2->y - HITBOX_RADIUS)
-                    sprite->x = sprite2->x - HITBOX_RADIUS;
+                    sprite->y = sprite2->y + HITBOX_RADIUS;
             }
         }
-
-    if ((!sIsSpicy && (JOY_HELD(DPAD_UP) || JOY_NEW(DPAD_UP))) || (sIsSpicy && sDirection & LTG_DIR_UP))
-    {
-        if (sCounter % 2 == 0 || sIsSpicy)
-            sprite->y--;
 
         if (sprite->x < sDiagonalStarts[LTG_TOP_LEFT][DIAG_X] + PIXELS_PER_DIAGONAL)
         {
@@ -2973,20 +2987,6 @@ static void SpriteCB_Player(struct Sprite *sprite)
         
         if (sprite->x > AREA_RIGHT)
             sprite->x = AREA_RIGHT;
-
-        for (u32 i = 0; i < 4; i++)
-        {
-            if (i == sLickitungId)
-                continue;
-
-            struct Sprite *sprite2 = &gSprites[sLTGData->lickitungSpriteIds[i]];
-
-            if (sprite->x < sprite2->x + HITBOX_RADIUS && sprite->x > sprite2->x - HITBOX_RADIUS)
-            {
-                if (sprite->y < sprite2->y + HITBOX_RADIUS && sprite->y > sprite2->y - HITBOX_RADIUS)
-                    sprite->y = sprite2->y + HITBOX_RADIUS;
-            }
-        }
     }
 }
 
@@ -3048,6 +3048,20 @@ static void SpriteCB_CPU(struct Sprite *sprite)
             if (sCounter % 2 == 0 || sIsSpicy)
                 sprite->y++;
 
+            for (u32 i = 0; i < 4; i++)
+            {
+                if (i == sLickitungId)
+                    continue;
+
+                struct Sprite *sprite2 = &gSprites[sLTGData->lickitungSpriteIds[i]];
+
+                if (sprite->x < sprite2->x + HITBOX_RADIUS && sprite->x > sprite2->x - HITBOX_RADIUS)
+                {
+                    if (sprite->y < sprite2->y + HITBOX_RADIUS && sprite->y > sprite2->y - HITBOX_RADIUS)
+                        sprite->y = sprite2->y - HITBOX_RADIUS;
+                }
+            }
+
             if (sprite->x < sDiagonalStarts[LTG_BOTTOM_LEFT][DIAG_X] + PIXELS_PER_DIAGONAL)
             {
                 if (sprite->y >= sDiagonalStarts[LTG_BOTTOM_LEFT][DIAG_Y] + (sprite->x - sDiagonalStarts[LTG_BOTTOM_LEFT][DIAG_X]))
@@ -3087,6 +3101,12 @@ static void SpriteCB_CPU(struct Sprite *sprite)
                 TryStartLickAnim(sprite);
                 return;
             }
+        }
+
+        if (sDirection & LTG_DIR_LEFT)
+        {
+            if (sCounter % 2 == 0 || sIsSpicy)
+                sprite->x--;
 
             for (u32 i = 0; i < 4; i++)
             {
@@ -3098,15 +3118,9 @@ static void SpriteCB_CPU(struct Sprite *sprite)
                 if (sprite->x < sprite2->x + HITBOX_RADIUS && sprite->x > sprite2->x - HITBOX_RADIUS)
                 {
                     if (sprite->y < sprite2->y + HITBOX_RADIUS && sprite->y > sprite2->y - HITBOX_RADIUS)
-                        sprite->y = sprite2->y - HITBOX_RADIUS;
+                        sprite->x = sprite2->x + HITBOX_RADIUS;
                 }
             }
-        }
-
-        if (sDirection & LTG_DIR_LEFT)
-        {
-            if (sCounter % 2 == 0 || sIsSpicy)
-                sprite->x--;
 
             if (sprite->y < sDiagonalStarts[LTG_TOP_LEFT][DIAG_Y])
             {
@@ -3147,6 +3161,12 @@ static void SpriteCB_CPU(struct Sprite *sprite)
                 TryStartLickAnim(sprite);
                 return;
             }
+        }
+
+        if (sDirection & LTG_DIR_RIGHT)
+        {
+            if (sCounter % 2 == 0 || sIsSpicy)
+                sprite->x++;
 
             for (u32 i = 0; i < 4; i++)
             {
@@ -3158,15 +3178,9 @@ static void SpriteCB_CPU(struct Sprite *sprite)
                 if (sprite->x < sprite2->x + HITBOX_RADIUS && sprite->x > sprite2->x - HITBOX_RADIUS)
                 {
                     if (sprite->y < sprite2->y + HITBOX_RADIUS && sprite->y > sprite2->y - HITBOX_RADIUS)
-                        sprite->x = sprite2->x + HITBOX_RADIUS;
+                        sprite->x = sprite2->x - HITBOX_RADIUS;
                 }
             }
-        }
-
-        if (sDirection & LTG_DIR_RIGHT)
-        {
-            if (sCounter % 2 == 0 || sIsSpicy)
-                sprite->x++;
 
             if (sprite->y < sDiagonalStarts[LTG_TOP_RIGHT][DIAG_Y])
             {
@@ -3209,6 +3223,11 @@ static void SpriteCB_CPU(struct Sprite *sprite)
             }
         }
 
+        if (sDirection & LTG_DIR_UP)
+        {
+            if (sCounter % 2 == 0 || sIsSpicy)
+                sprite->y--;
+
             for (u32 i = 0; i < 4; i++)
             {
                 if (i == sLickitungId)
@@ -3219,14 +3238,11 @@ static void SpriteCB_CPU(struct Sprite *sprite)
                 if (sprite->x < sprite2->x + HITBOX_RADIUS && sprite->x > sprite2->x - HITBOX_RADIUS)
                 {
                     if (sprite->y < sprite2->y + HITBOX_RADIUS && sprite->y > sprite2->y - HITBOX_RADIUS)
-                        sprite->x = sprite2->x - HITBOX_RADIUS;
+                    {
+                        sprite->y = sprite2->y + HITBOX_RADIUS;
+                    }
                 }
             }
-
-        if (sDirection & LTG_DIR_UP)
-        {
-            if (sCounter % 2 == 0 || sIsSpicy)
-                sprite->y--;
 
             if (sprite->x < sDiagonalStarts[LTG_TOP_LEFT][DIAG_X] + PIXELS_PER_DIAGONAL)
             {
@@ -3266,22 +3282,6 @@ static void SpriteCB_CPU(struct Sprite *sprite)
                 sprite->x = AREA_RIGHT;
                 TryStartLickAnim(sprite);
                 return;
-            }
-
-            for (u32 i = 0; i < 4; i++)
-            {
-                if (i == sLickitungId)
-                    continue;
-
-                struct Sprite *sprite2 = &gSprites[sLTGData->lickitungSpriteIds[i]];
-
-                if (sprite->x < sprite2->x + HITBOX_RADIUS && sprite->x > sprite2->x - HITBOX_RADIUS)
-                {
-                    if (sprite->y < sprite2->y + HITBOX_RADIUS && sprite->y > sprite2->y - HITBOX_RADIUS)
-                    {
-                        sprite->y = sprite2->y + HITBOX_RADIUS;
-                    }
-                }
             }
         }
     }
