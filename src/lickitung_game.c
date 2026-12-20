@@ -48,6 +48,10 @@ static const u32 gInstructionsBG_Tilemap[] = INCGFX_U32("graphics/lickitung_game
 static const u32 gInstructionsBG_Gfx[] = INCGFX_U32("graphics/lickitung_game/instructions_BG.png", ".4bpp.smol");
 static const u16 gInstructionsBG_Pal[] = INCGFX_U16("graphics/lickitung_game/instructions_BG.png", ".gbapal");
 
+static const u32 gDarkBG_Tilemap[] = INCGFX_U32("graphics/lickitung_game/dark_BG.bin", ".smolTM");
+static const u32 gDarkBG_Gfx[] = INCGFX_U32("graphics/lickitung_game/dark_BG.png", ".4bpp.smol");
+static const u16 gDarkBG_Pal[] = INCGFX_U16("graphics/lickitung_game/dark_BG.png", ".gbapal");
+
 static const u32 sLickitung_Gfx[] = INCGFX_U32("graphics/lickitung_game/lickitung.png", ".4bpp");
 static const u16 sLickitung_Pal[] = INCGFX_U16("graphics/lickitung_game/lickitung.png", ".gbapal");
 static const u16 sGreen_Pal[] = INCGFX_U16("graphics/lickitung_game/green.pal", ".gbapal");
@@ -146,7 +150,7 @@ EWRAM_DATA struct LTGData * sLTGData = NULL;
 #define MAX_NUM_SCORE_PLATES    40
 #define SUSHI_RESPAWN_TIMER     350
 #define COUNTDOWN_TIMER         60
-#define GAME_TIMER              3600
+#define GAME_TIMER              1000//3600 // One minute
 
 // Player movement directions
 #define LTG_DIR_IDLE         0
@@ -1329,7 +1333,7 @@ static const struct OamData sOam_BigIndicators =
     .matrixNum = 0,
     .size = SPRITE_SIZE(32x32),
     .tileNum = 0,
-    .priority = 1,
+    .priority = 0,
     .paletteNum = 0,
     .affineParam = 0,
 };
@@ -1955,11 +1959,6 @@ static void CreateGameSprites(void)
 {
     struct Sprite* sprite;
 
-    CreateSprite(&sSpriteTemplate_1PBig, 16, 113, 0);
-    CreateSprite(&sSpriteTemplate_2CBig, 16, 41, 0);
-    CreateSprite(&sSpriteTemplate_3CBig, 224, 41, 0);
-    CreateSprite(&sSpriteTemplate_4CBig, 224, 113, 0);
-
     sLTGData->scorePlateSpriteIds[0] = CreateSprite(&sSpriteTemplate_ScorePlates, 32, 144, 1);
     sLTGData->scorePlateSpriteIds[1] = CreateSprite(&sSpriteTemplate_ScorePlates, 32, 16, 1);
     sLTGData->scorePlateSpriteIds[2] = CreateSprite(&sSpriteTemplate_ScorePlates, 208, 16, 1);
@@ -2095,6 +2094,11 @@ static void Task_LTGStart(u8 taskId)
         if (JOY_NEW(A_BUTTON) || JOY_NEW(START_BUTTON))
         {
             HideBg(1);
+
+            CreateSprite(&sSpriteTemplate_1PBig, 16, 113, 0);
+            CreateSprite(&sSpriteTemplate_2CBig, 16, 41, 0);
+            CreateSprite(&sSpriteTemplate_3CBig, 224, 41, 0);
+            CreateSprite(&sSpriteTemplate_4CBig, 224, 113, 0);
             tState++;
         }
         break;
@@ -2240,6 +2244,14 @@ static void Task_LTGMain(u8 taskId)
             ConvertIntToDecimalStringN(gStringVar4, sLTGData->scores[3].total, STR_CONV_MODE_LEFT_ALIGN, 5);
             DrawStdFrameWithCustomTileAndPalette(3, FALSE, 0x2A8, 13);
             AddTextPrinterParameterized(3, FONT_NORMAL, gStringVar4, 0, 1, 0, NULL);
+
+            DecompressDataWithHeaderVram(gDarkBG_Gfx, (void *)(BG_CHAR_ADDR(2)));
+            DecompressDataWithHeaderVram(gDarkBG_Tilemap, (u16*) BG_SCREEN_ADDR(10));
+            LoadPalette(gDarkBG_Pal, BG_PLTT_ID(5), PLTT_SIZE_4BPP);
+            SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT1_BG1 | BLDCNT_TGT2_ALL | BLDCNT_EFFECT_BLEND);
+            SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(8, 8));
+            SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJ_ON | DISPCNT_BG2_ON | DISPCNT_BG1_ON | DISPCNT_BG0_ON | DISPCNT_OBJ_1D_MAP);
+            ShowBg(1);
 
             ScheduleBgCopyTilemapToVram(0);
             PlaySE(SE_BANG);
