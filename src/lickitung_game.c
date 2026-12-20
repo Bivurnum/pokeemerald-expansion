@@ -2271,9 +2271,9 @@ static void Task_LTGMain(u8 taskId)
             u32 highestScore = CalculateHighestScore();
 
             if (highestScore == 0)
-                PlayFanfare(FANFARE_SLOTS_WIN);
+                PlayFanfare(MUS_SLOTS_WIN);
             else
-                PlayFanfare(FANFARE_TOO_BAD);
+                PlayFanfare(MUS_TOO_BAD);
 
             switch (highestScore)
             {
