@@ -1943,7 +1943,7 @@ void CB2_InitLickitungGame(void)
         sLTGData = AllocZeroed(sizeof(struct LTGData));
         if (sLTGData == NULL)
         {
-            // TODO: Exit gracefully
+            SetMainCallback2(CB2_ReturnToFieldContinueScript);
             return;
         }
 
