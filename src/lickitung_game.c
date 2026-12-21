@@ -2351,6 +2351,7 @@ static void Task_LTGMain(u8 taskId)
         if (!gPaletteFade.active)
         {
             PlayBGM(GetCurrLocationDefaultMusic());
+            FreeAllWindowBuffers();
             SetMainCallback2(CB2_ReturnToFieldContinueScript);
             DestroyTask(taskId);
             return;
