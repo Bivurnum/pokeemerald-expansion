@@ -3147,4 +3147,5 @@
 	.macro startlickitunggame
     fadescreen FADE_TO_BLACK
 	callnative Script_StartLickitungGame
+	waitstate
 	.endm
