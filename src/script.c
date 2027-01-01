@@ -12,7 +12,7 @@
 #include "constants/map_scripts.h"
 #include "constants/script_commands.h"
 #include "field_message_box.h"
-
+#include "jigglypuff_game.h"
 #include "dexnav.h"
 
 #define RAM_SCRIPT_MAGIC 51
@@ -745,4 +745,9 @@ void SetWalkingIntoSignVars(void)
 {
     // gWalkAwayFromSignInhibitTimer = 6;
     // sMsgBoxIsCancelable = TRUE;
+}
+
+void StartJigglypuffGame(void)
+{
+    SetMainCallback2(CB2_InitJigglypuffGame);
 }

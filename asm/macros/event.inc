@@ -3143,3 +3143,9 @@
 	.2byte \partnerId
 	waitstate
 	.endm
+
+	.macro startjigglypuffgame
+	fadescreen FADE_TO_BLACK
+	callnative StartJigglypuffGame
+	waitstate
+	.endm
