@@ -250,7 +250,7 @@ void CB2_InitJigglypuffGame(void)
     case 3:
         DecompressDataWithHeaderVram(gJigglypuffBG_Gfx, (void *)(BG_CHAR_ADDR(1)));
         DecompressDataWithHeaderVram(gJigglypuffBG_Tilemap, (u16*) BG_SCREEN_ADDR(6));
-        LoadPalette(gJigglypuffBG_Pal, BG_PLTT_ID(0), 1 * PLTT_SIZE_4BPP);
+        LoadPalette(gJigglypuffBG_Pal, BG_PLTT_ID(0), 2 * PLTT_SIZE_4BPP);
         ShowBg(3);
 
         gMain.state++;
@@ -282,7 +282,7 @@ void CB2_InitJigglypuffGame(void)
 
 void CreateGameSprites(void)
 {
-    sJPGData->jigglypuffSpriteId = CreateSprite(&sSpriteTemplate_Jigglypuff, 32, 64, 1);
+    sJPGData->jigglypuffSpriteId = CreateSprite(&sSpriteTemplate_Jigglypuff, 24, 70, 1);
 }
 
 void Task_JPGFadeIn(u8 taskId)
