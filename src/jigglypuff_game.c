@@ -18,8 +18,9 @@
 #include "constants/songs.h"
 #include "constants/rgb.h"
 
-void CreateGameSprites(void);
-void Task_JPGFadeIn(u8 taskId);
+static void CreateGameSprites(void);
+static void Task_JPGFadeIn(u8 taskId);
+static void SpriteCB_Player(struct Sprite *sprite);
 
 static const u32 gJigglypuffBG_Tilemap[] = INCGFX_U32("graphics/jigglypuff_game/BG.bin", ".smolTM");
 static const u32 gJigglypuffBG_Gfx[] = INCGFX_U32("graphics/jigglypuff_game/BG.png", ".4bpp.smol");
@@ -28,11 +29,20 @@ static const u16 gJigglypuffBG_Pal[] = INCGFX_U16("graphics/jigglypuff_game/BG.p
 static const u32 sJigglypuff_Gfx[] = INCGFX_U32("graphics/jigglypuff_game/jigglypuff.png", ".4bpp");
 static const u16 sJigglypuff_Pal[] = INCGFX_U16("graphics/jigglypuff_game/jigglypuff.png", ".gbapal");
 
+static const u32 sMay_Gfx[] = INCGFX_U32("graphics/jigglypuff_game/may.png", ".4bpp");
+static const u16 sMay_Pal[] = INCGFX_U16("graphics/jigglypuff_game/may.png", ".gbapal");
+
+static const u32 sBrendan_Gfx[] = INCGFX_U32("graphics/jigglypuff_game/brendan.png", ".4bpp");
+static const u16 sBrendan_Pal[] = INCGFX_U16("graphics/jigglypuff_game/brendan.png", ".gbapal");
+
 #define TAG_JIGGLYPUFF  0x2000
+#define TAG_P_FEMALE    0x2001
+#define TAG_P_MALE      0x2002
 
 struct JPGData
 {
     u8 jigglypuffSpriteId;
+    u8 playerSpriteId;
 };
 
 EWRAM_DATA struct JPGData * sJPGData = NULL;
@@ -110,6 +120,32 @@ static const struct SpriteFrameImage sPicTable_Jigglypuff[] =
     JPG_FRAME(sJigglypuff_Gfx, 12, 4, 8),
 };
 
+static const struct SpriteFrameImage sPicTable_PlayerFemale[] =
+{
+    JPG_FRAME(sMay_Gfx, 0, 2, 4),
+    JPG_FRAME(sMay_Gfx, 1, 2, 4),
+    JPG_FRAME(sMay_Gfx, 2, 2, 4),
+    JPG_FRAME(sMay_Gfx, 3, 2, 4),
+    JPG_FRAME(sMay_Gfx, 4, 2, 4),
+    JPG_FRAME(sMay_Gfx, 5, 2, 4),
+    JPG_FRAME(sMay_Gfx, 6, 2, 4),
+    JPG_FRAME(sMay_Gfx, 7, 2, 4),
+    JPG_FRAME(sMay_Gfx, 8, 2, 4),
+};
+
+static const struct SpriteFrameImage sPicTable_PlayerMale[] =
+{
+    JPG_FRAME(sBrendan_Gfx, 0, 2, 4),
+    JPG_FRAME(sBrendan_Gfx, 1, 2, 4),
+    JPG_FRAME(sBrendan_Gfx, 2, 2, 4),
+    JPG_FRAME(sBrendan_Gfx, 3, 2, 4),
+    JPG_FRAME(sBrendan_Gfx, 4, 2, 4),
+    JPG_FRAME(sBrendan_Gfx, 5, 2, 4),
+    JPG_FRAME(sBrendan_Gfx, 6, 2, 4),
+    JPG_FRAME(sBrendan_Gfx, 7, 2, 4),
+    JPG_FRAME(sBrendan_Gfx, 8, 2, 4),
+};
+
 static const union AnimCmd sAnim_Normal[] =
 {
     ANIMCMD_FRAME(.imageValue = 0, .duration = 16),
@@ -158,6 +194,51 @@ static const union AnimCmd * const sAnims_Jigglypuff[] =
     sAnim_JigglypuffHop,
 };
 
+static const union AnimCmd sAnim_WalkUp[] =
+{
+    ANIMCMD_FRAME(.imageValue = 6, .duration = 8),
+    ANIMCMD_FRAME(.imageValue = 1, .duration = 8),
+    ANIMCMD_FRAME(.imageValue = 5, .duration = 8),
+    ANIMCMD_FRAME(.imageValue = 1, .duration = 8),
+    ANIMCMD_JUMP(0)
+};
+
+static const union AnimCmd sAnim_WalkDown[] =
+{
+    ANIMCMD_FRAME(.imageValue = 4, .duration = 8),
+    ANIMCMD_FRAME(.imageValue = 0, .duration = 8),
+    ANIMCMD_FRAME(.imageValue = 3, .duration = 8),
+    ANIMCMD_FRAME(.imageValue = 0, .duration = 8),
+    ANIMCMD_JUMP(0)
+};
+
+static const union AnimCmd sAnim_WalkLeft[] =
+{
+    ANIMCMD_FRAME(.imageValue = 8, .duration = 8),
+    ANIMCMD_FRAME(.imageValue = 2, .duration = 8),
+    ANIMCMD_FRAME(.imageValue = 7, .duration = 8),
+    ANIMCMD_FRAME(.imageValue = 2, .duration = 8),
+    ANIMCMD_JUMP(0)
+};
+
+static const union AnimCmd sAnim_WalkRight[] =
+{
+    ANIMCMD_FRAME(.imageValue = 8, .duration = 8, .hFlip = TRUE),
+    ANIMCMD_FRAME(.imageValue = 2, .duration = 8, .hFlip = TRUE),
+    ANIMCMD_FRAME(.imageValue = 7, .duration = 8, .hFlip = TRUE),
+    ANIMCMD_FRAME(.imageValue = 2, .duration = 8, .hFlip = TRUE),
+    ANIMCMD_JUMP(0)
+};
+
+static const union AnimCmd * const sAnims_Player[] =
+{
+    sAnim_Normal,
+    sAnim_WalkUp,
+    sAnim_WalkDown,
+    sAnim_WalkLeft,
+    sAnim_WalkRight,
+};
+
 static const struct OamData sOam_Jigglypuff =
 {
     .y = DISPLAY_HEIGHT,
@@ -175,6 +256,23 @@ static const struct OamData sOam_Jigglypuff =
     .affineParam = 0,
 };
 
+static const struct OamData sOam_Player =
+{
+    .y = DISPLAY_HEIGHT,
+    .affineMode = ST_OAM_AFFINE_OFF,
+    .objMode = ST_OAM_OBJ_NORMAL,
+    .mosaic = FALSE,
+    .bpp = ST_OAM_4BPP,
+    .shape = SPRITE_SHAPE(16x32),
+    .x = 0,
+    .matrixNum = 0,
+    .size = SPRITE_SIZE(16x32),
+    .tileNum = 0,
+    .priority = 2,
+    .paletteNum = 0,
+    .affineParam = 0,
+};
+
 static const struct SpriteTemplate sSpriteTemplate_Jigglypuff =
 {
     .tileTag = TAG_NONE,
@@ -186,11 +284,41 @@ static const struct SpriteTemplate sSpriteTemplate_Jigglypuff =
     .callback = SpriteCallbackDummy
 };
 
+static const struct SpriteTemplate sSpriteTemplate_PlayerFemale =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_P_FEMALE,
+    .oam = &sOam_Player,
+    .anims = sAnims_Player,
+    .images = sPicTable_PlayerFemale,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCB_Player
+};
+
+static const struct SpriteTemplate sSpriteTemplate_PlayerMale =
+{
+    .tileTag = TAG_NONE,
+    .paletteTag = TAG_P_MALE,
+    .oam = &sOam_Player,
+    .anims = sAnims_Player,
+    .images = sPicTable_PlayerMale,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCB_Player
+};
+
 static const struct SpritePalette sSpritePalettes_JPG[] =
 {
     {
         .data = sJigglypuff_Pal,
         .tag = TAG_JIGGLYPUFF
+    },
+    {
+        .data = sMay_Pal,
+        .tag = TAG_P_FEMALE
+    },
+    {
+        .data = sBrendan_Pal,
+        .tag = TAG_P_MALE
     },
 };
 
@@ -280,15 +408,107 @@ void CB2_InitJigglypuffGame(void)
     }
 }
 
-void CreateGameSprites(void)
+static void CreateGameSprites(void)
 {
     sJPGData->jigglypuffSpriteId = CreateSprite(&sSpriteTemplate_Jigglypuff, 24, 70, 1);
+
+    if (gSaveBlock2Ptr->playerGender == FEMALE)
+        sJPGData->playerSpriteId = CreateSprite(&sSpriteTemplate_PlayerFemale, 200, 80, 1);
+    else
+        sJPGData->playerSpriteId = CreateSprite(&sSpriteTemplate_PlayerMale, 200, 80, 1);
 }
 
-void Task_JPGFadeIn(u8 taskId)
+static void Task_JPGFadeIn(u8 taskId)
 {
     if (!gPaletteFade.active)
     {
 
     }
+}
+
+static void TryChangePLayerAnimFromInput(struct Sprite *sprite)
+{
+    if (JOY_NEW(DPAD_LEFT) || JOY_HELD(DPAD_LEFT))
+    {
+        StartSpriteAnimIfDifferent(sprite, 3);
+        return;
+    }
+    else if (JOY_NEW(DPAD_RIGHT) || JOY_HELD(DPAD_RIGHT))
+    {
+        StartSpriteAnimIfDifferent(sprite, 4);
+        return;
+    }
+
+    if (JOY_NEW(DPAD_UP) || JOY_HELD(DPAD_UP))
+    {
+        StartSpriteAnimIfDifferent(sprite, 1);
+        return;
+    }
+    else if (JOY_NEW(DPAD_DOWN) || JOY_HELD(DPAD_DOWN))
+    {
+        StartSpriteAnimIfDifferent(sprite, 2);
+        return;
+    }
+
+    StartSpriteAnimIfDifferent(sprite, 0);
+}
+
+#define sCounter    data[0]
+
+#define LEFT_BOUNDARY   136
+#define RIGHT_BOUNDARY  232
+#define TOP_BOUNDARY    6
+#define BOTTOM_BOUNDARY 144
+
+static void SpriteCB_Player(struct Sprite *sprite)
+{
+    sprite->sCounter++;
+
+    if (sprite->sCounter > 99)
+        sprite->sCounter = 0;
+
+    if (sprite->sCounter % 2 == 0)
+    {
+        if (JOY_NEW(DPAD_UP) || JOY_HELD(DPAD_UP))
+        {
+            sprite->y--;
+        }
+
+        if (JOY_NEW(DPAD_DOWN) || JOY_HELD(DPAD_DOWN))
+        {
+            sprite->y++;
+        }
+
+        if (JOY_NEW(DPAD_LEFT) || JOY_HELD(DPAD_LEFT))
+        {
+            sprite->x--;
+        }
+
+        if (JOY_NEW(DPAD_RIGHT) || JOY_HELD(DPAD_RIGHT))
+        {
+            sprite->x++;
+        }
+    }
+
+    if (sprite->x < LEFT_BOUNDARY)
+    {
+        sprite->x = LEFT_BOUNDARY;
+    }
+
+    if (sprite->x > RIGHT_BOUNDARY)
+    {
+        sprite->x = RIGHT_BOUNDARY;
+    }
+
+    if (sprite->y < TOP_BOUNDARY)
+    {
+        sprite->y = TOP_BOUNDARY;
+    }
+
+    if (sprite->y > BOTTOM_BOUNDARY)
+    {
+        sprite->y = BOTTOM_BOUNDARY;
+    }
+
+    TryChangePLayerAnimFromInput(sprite);
 }
